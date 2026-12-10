@@ -61,7 +61,7 @@ export default function HomePage() {
                   Explorar Catálogo
                 </Button>
 
-                <Button href="/historia" variant="outline" size="lg">
+                <Button href="/contacto" variant="outline" size="lg">
                   Conoce Nuestro Estudio
                 </Button>
               </div>
@@ -235,7 +235,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 5. SECCIÓN PROMOCIONES (Reemplaza Nuestra Historia con formato de Creaciones Destacadas) */}
+      {/* 5. SECCIÓN PROMOCIONES (Formato de Creaciones Destacadas) */}
       <section className="py-20 bg-crema-tint/40 border-b border-crema-dark/70 relative">
         <OrganicPattern tone="salvia" opacity={0.05} />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">

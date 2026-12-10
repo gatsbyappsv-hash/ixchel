@@ -78,14 +78,6 @@ export default function Footer() {
               </li>
               <li>
                 <Link
-                  href="/historia"
-                  className="hover:text-terracotta-light transition-colors"
-                >
-                  Nuestra Historia Familiar
-                </Link>
-              </li>
-              <li>
-                <Link
                   href="/contacto#preguntas"
                   className="hover:text-terracotta-light transition-colors"
                 >
