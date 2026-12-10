@@ -1,3 +1,6 @@
+/** URL pública base del sitio (cambiar aquí cuando se conecte dominio propio). */
+export const SITE_URL = "https://ixchel-wmsm.netlify.app";
+
 export interface SiteConfig {
   name: string;
   wordmark: string;

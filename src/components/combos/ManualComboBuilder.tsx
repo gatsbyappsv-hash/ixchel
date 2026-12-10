@@ -8,10 +8,19 @@ import {
   Plant,
   evaluateCombo,
   createComboCartProduct,
-  calculateComboComposition,
+  calculateComboPriceCents,
+  fromCents,
+  getAvailablePlanterColors,
+  formatColorLabel,
+  isTwoPiecePlanter,
+  buildTwoPieceComboName,
+  COMBO_SECOND_PLANT_CHARGED,
 } from "@/data/combos";
+import ComboStagePreview from "@/components/combos/ComboStagePreview";
 import { useCartStore } from "@/store/cartStore";
 import { formatPrice } from "@/config/site";
+import { useI18n } from "@/i18n/I18nContext";
+import { getLocalizedPlant, getLocalizedProduct } from "@/i18n/localize";
 import {
   Check,
   CheckCircle,
@@ -22,45 +31,91 @@ import {
 } from "@phosphor-icons/react";
 
 export default function ManualComboBuilder() {
+  const { lang, dict } = useI18n();
   const [selectedPlant, setSelectedPlant] = useState<Plant>(availablePlants[0]);
   const [selectedPlanter, setSelectedPlanter] = useState<Product>(products[0]);
-  const [selectedColor, setSelectedColor] = useState<string>("Blanco Base");
+  const [secondaryChoice, setSecondaryChoice] = useState<string>("same");
+  const initialColors = getAvailablePlanterColors(products[0]);
+  const [selectedColor, setSelectedColor] = useState<string>(
+    initialColors[0] || "Blanco Base"
+  );
   const [justAdded, setJustAdded] = useState(false);
 
   const { addItem } = useCartStore();
 
-  const evaluation = evaluateCombo(selectedPlant, selectedPlanter);
-  const isPlanterPricePending = Boolean(selectedPlanter.priceDisplay);
-  const totalPrice = Number((selectedPlant.price + selectedPlanter.price).toFixed(2));
+  const isTwoPiece = isTwoPiecePlanter(selectedPlanter);
+  const resolvedSecondaryPlant: Plant | null = !isTwoPiece
+    ? null
+    : secondaryChoice === "none"
+    ? null
+    : secondaryChoice === "same"
+    ? selectedPlant
+    : availablePlants.find((p) => p.id === secondaryChoice) || null;
+  const secondaryIsSame = isTwoPiece && secondaryChoice === "same";
 
-  // --- MOTOR DE COMPOSICIÓN VISUAL INTELIGENTE (BASADO EN RECORTE ALFA DE PRECISIÓN) ---
+  const availableColors = getAvailablePlanterColors(selectedPlanter);
+  const activeColor = availableColors.includes(selectedColor)
+    ? selectedColor
+    : availableColors[0] || "";
+
+  const locPlant = getLocalizedPlant(selectedPlant, lang);
+  const locPlanter = getLocalizedProduct(selectedPlanter, lang);
+  const locSecondary = resolvedSecondaryPlant
+    ? getLocalizedPlant(resolvedSecondaryPlant, lang)
+    : null;
+
+  const evaluation = evaluateCombo(selectedPlant, selectedPlanter, lang);
+  const isPlanterPricePending = Boolean(selectedPlanter.priceDisplay);
+  const totalPriceCents = calculateComboPriceCents(
+    selectedPlanter,
+    selectedPlant,
+    resolvedSecondaryPlant
+  );
+  const totalPrice = fromCents(totalPriceCents);
+
   const hasTransparentPlanter = Boolean(selectedPlanter.transparentImage);
   const hasTransparentPlant = Boolean(selectedPlant.transparentImage);
   const isTransparentComposition = hasTransparentPlanter && hasTransparentPlant;
 
-  const {
-    planterVisualWidth,
-    planterVisualHeight,
-    plantVisualWidth,
-    plantVisualHeight,
-    effectiveMarginBottom,
-    effectiveXOffset,
-  } = calculateComboComposition(selectedPlant, selectedPlanter, 1.0);
+  const isRegaderaMediana =
+    selectedPlanter.name === "Maceta Regadera Mediana" ||
+    selectedPlanter.slug === "maceta-tetera";
+
+  const displayComboTitle = isTwoPiece
+    ? buildTwoPieceComboName(selectedPlanter, selectedPlant, resolvedSecondaryPlant, lang)
+    : isRegaderaMediana
+    ? locPlanter.name
+    : `${locPlant.name} + ${locPlanter.name}`;
+
+  const priceBreakdown = isTwoPiece
+    ? locSecondary && resolvedSecondaryPlant
+      ? `${dict.comboBuilder.breakdownBasketsCombo} ${formatPrice(selectedPlanter.price)} + ${locPlant.name} ${formatPrice(selectedPlant.price)} + ${locSecondary.name} ${formatPrice(COMBO_SECOND_PLANT_CHARGED ? resolvedSecondaryPlant.price : 0)}`
+      : `${dict.comboBuilder.breakdownBasketsCombo} ${formatPrice(selectedPlanter.price)} + ${locPlant.name} ${formatPrice(selectedPlant.price)}`
+    : `${dict.comboBuilder.breakdownPlanter} ${formatPrice(selectedPlanter.price)} + ${dict.comboBuilder.breakdownPlant} ${formatPrice(selectedPlant.price)}`;
+
+  const previewAltSummary = isTwoPiece
+    ? locSecondary
+      ? `${locPlant.name} ${dict.comboBuilder.previewAltAnd} ${locSecondary.name}`
+      : `${locPlant.name} ${dict.comboBuilder.previewAltMediumOnly}`
+    : locPlant.name;
+  const previewAlt = `${dict.comboBuilder.previewAltPrefix} ${previewAltSummary} ${dict.comboBuilder.previewAltIn} ${locPlanter.name}${dict.comboBuilder.previewAltColor} ${formatColorLabel(activeColor, lang)}`;
 
   const handleAddToCart = () => {
-    const isRegaderaMediana =
-      selectedPlanter.name === "Maceta Regadera Mediana" ||
-      selectedPlanter.slug === "maceta-tetera";
-    const comboTitle = isRegaderaMediana
+    // Store canonical Spanish title & IDs so cart translates dynamically and PaymentGateway stays canonical ES
+    const canonicalComboTitle = isTwoPiece
+      ? buildTwoPieceComboName(selectedPlanter, selectedPlant, resolvedSecondaryPlant, "es")
+      : isRegaderaMediana
       ? selectedPlanter.name
       : `Combo: ${selectedPlant.name} + ${selectedPlanter.name}`;
 
     const comboProduct = createComboCartProduct(
       selectedPlant,
       selectedPlanter,
-      comboTitle
+      canonicalComboTitle,
+      undefined,
+      resolvedSecondaryPlant
     );
-    addItem(comboProduct, 1, selectedColor);
+    addItem(comboProduct, 1, activeColor || undefined);
 
     setJustAdded(true);
     setTimeout(() => {
@@ -74,13 +129,13 @@ export default function ManualComboBuilder() {
       <div className="text-center max-w-2xl mx-auto space-y-2">
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-salvia/15 text-salvia-dark text-xs font-bold uppercase tracking-wider">
           <Sparkle size={14} weight="fill" className="text-luna" />
-          <span>Selección de Personajes Botánicos</span>
+          <span>{dict.comboBuilder.eyebrow}</span>
         </span>
         <h2 className="font-sans font-extrabold text-2xl sm:text-3xl text-tierra">
-          Arma tu Pareja Ideal (Planta + Maceta)
+          {dict.comboBuilder.title}
         </h2>
         <p className="text-xs sm:text-sm text-tierra-muted leading-relaxed">
-          Elige una planta a la izquierda y una maceta a la derecha. Nuestro sistema evaluará en tiempo real la armonía de raíces y dimensiones para asegurar un hogar feliz y duradero.
+          {dict.comboBuilder.subtitle}
         </p>
       </div>
 
@@ -91,15 +146,20 @@ export default function ManualComboBuilder() {
           <div className="flex items-center justify-between pb-2 border-b border-crema-dark/60">
             <h3 className="font-sans font-bold text-sm text-tierra flex items-center gap-1.5">
               <PottedPlant size={18} className="text-salvia-dark" />
-              <span>1. Elige tu Planta</span>
+              <span>
+                {isTwoPiece
+                  ? dict.comboBuilder.step1MediumBasket
+                  : dict.comboBuilder.step1Single}
+              </span>
             </h3>
             <span className="text-[11px] text-tierra-muted">
-              {availablePlants.length} especies
+              {availablePlants.length} {dict.comboBuilder.speciesSuffix}
             </span>
           </div>
 
           <div className="space-y-2.5 max-h-[580px] overflow-y-auto pr-1">
             {availablePlants.map((plant) => {
+              const locItem = getLocalizedPlant(plant, lang);
               const isSelected = selectedPlant.id === plant.id;
               const hasTransp = Boolean(plant.transparentImage);
               return (
@@ -115,7 +175,7 @@ export default function ManualComboBuilder() {
                   <div className="relative w-12 h-12 rounded-xl bg-crema-tint/80 border border-crema-dark/50 flex items-center justify-center overflow-hidden shrink-0">
                     <Image
                       src={plant.image}
-                      alt={plant.name}
+                      alt={locItem.name}
                       width={44}
                       height={44}
                       className="object-contain"
@@ -124,7 +184,7 @@ export default function ManualComboBuilder() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-1">
                       <h4 className="font-sans font-bold text-xs text-tierra truncate">
-                        {plant.name}
+                        {locItem.name}
                       </h4>
                       <span className="text-xs font-bold text-salvia-dark shrink-0">
                         {formatPrice(plant.price)}
@@ -132,9 +192,9 @@ export default function ManualComboBuilder() {
                     </div>
                     <div className="flex items-center gap-1.5 pt-0.5">
                       <span className="text-[10px] text-tierra-muted truncate">
-                        {plant.sizeLabel}
+                        {locItem.sizeLabel}
                       </span>
-                      {hasTransp && (
+                      {process.env.NODE_ENV !== "production" && hasTransp && (
                         <span className="text-[9px] px-1 py-0.2 rounded bg-salvia/20 text-salvia-dark font-medium shrink-0">
                           Sin fondo
                         </span>
@@ -155,167 +215,165 @@ export default function ManualComboBuilder() {
         {/* COLUMNA CENTRAL: Vista Previa y Ensamblaje en Vivo */}
         <div className="lg:col-span-6 space-y-5">
           <div className="p-6 sm:p-8 rounded-3xl bg-blanco-artesanal border-2 border-crema-dark shadow-sm relative overflow-hidden flex flex-col items-center text-center">
-            {/* Fondo orgánico suave */}
             <div className="absolute inset-0 bg-gradient-to-b from-crema-tint/50 via-transparent to-crema-tint/80 pointer-events-none" />
 
-            <div className="relative z-10 flex items-center gap-2 mb-2">
+            <div className="relative z-10 flex flex-wrap items-center justify-center gap-2 mb-1">
               <span className="text-[11px] uppercase tracking-wider font-bold text-tierra-muted">
-                Área de Ensamblaje en Vivo
+                {dict.comboBuilder.previewHeading}
               </span>
               {isTransparentComposition ? (
                 <span className="px-2 py-0.5 rounded-full bg-salvia/20 text-salvia-dark text-[10px] font-bold">
-                  Composición Inteligente
+                  {dict.comboBuilder.illustrativeBadge}
                 </span>
               ) : (
                 <span className="px-2 py-0.5 rounded-full bg-crema-dark/50 text-tierra-muted text-[10px] font-medium">
-                  Modo Respaldo
+                  {dict.comboBuilder.illustrativeBadge}
                 </span>
               )}
             </div>
 
-            {/* ESCENARIO DE ENSAMBLE: Renderizado Proporcional o Fallback */}
-            {isTransparentComposition ? (
-              /* MODO COMPOSICIÓN INTELIGENTE (Plantas y Macetas Sin Fondo) */
-              <div className="relative w-full max-w-sm h-80 flex flex-col items-center justify-end pb-3 my-2 z-10 select-none">
-                {/* 1. Capa Superior (z-20): Planta viva anclada dentro de la boca de la maceta */}
-                <div
-                  key={`plant-trans-${selectedPlant.id}-${selectedPlanter.id}`}
-                  style={{
-                    width: `${plantVisualWidth}px`,
-                    height: `${plantVisualHeight}px`,
-                    marginBottom: `-${effectiveMarginBottom}px`,
-                    transform: effectiveXOffset ? `translateX(${effectiveXOffset}px)` : undefined,
-                  }}
-                  className="relative z-20 animate-in slide-in-from-top-3 fade-in duration-500 flex items-center justify-center transition-all duration-500 ease-out pointer-events-none"
-                >
-                  <Image
-                    src={selectedPlant.transparentImage!}
-                    alt={selectedPlant.name}
-                    fill
-                    sizes="(max-width: 768px) 190px, 260px"
-                    className="object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,0.15)] filter contrast-[1.03] brightness-[0.99]"
-                    priority
-                  />
-                </div>
+            {/* ESCENARIO DE ENSAMBLE */}
+            <div className="relative z-10 w-full">
+              <ComboStagePreview
+                planter={selectedPlanter}
+                primaryPlant={selectedPlant}
+                secondaryPlant={resolvedSecondaryPlant}
+                secondaryIsSameAsPrimary={secondaryIsSame}
+                selectedColor={activeColor}
+                previewAltOverride={previewAlt}
+                chosenPlantLabel={dict.comboBuilder.chosenPlantLabel}
+                primaryPlantNameOverride={locPlant.name}
+              />
+            </div>
 
-                {/* 2. Capa Base (z-10): Maceta artesanal sin fondo */}
-                <div
-                  key={`planter-trans-${selectedPlanter.id}`}
-                  style={{
-                    width: `${planterVisualWidth}px`,
-                    height: `${planterVisualHeight}px`,
-                  }}
-                  className="relative z-10 animate-in slide-in-from-bottom-3 fade-in duration-500 flex items-center justify-center transition-all duration-500 ease-out pointer-events-none"
-                >
-                  <Image
-                    src={selectedPlanter.transparentImage!}
-                    alt={selectedPlanter.name}
-                    fill
-                    sizes="(max-width: 768px) 210px, 280px"
-                    className="object-contain drop-shadow-[0_6px_14px_rgba(44,35,28,0.08)]"
-                    priority
-                  />
-                </div>
+            <p className="relative z-10 text-[11px] text-tierra-muted/90 max-w-md mx-auto leading-snug mb-1">
+              {dict.comboBuilder.illustrativeNote}
+            </p>
 
-                {/* 3. Sombra Unificada en el Piso: Contacto suave en la superficie */}
-                <div
-                  style={{ width: `${Math.round(planterVisualWidth * 0.78)}px` }}
-                  className="h-3.5 rounded-[100%] bg-tierra/22 blur-[5px] -mt-1 mx-auto transition-all duration-500"
-                  aria-hidden="true"
-                />
-              </div>
-            ) : (
-              /* MODO FALLBACK ESTÁNDAR: Cuando alguna pieza carece de recorte limpio */
-              <div className="relative w-full max-w-sm h-72 sm:h-80 flex flex-col items-center justify-end pb-4 my-2 z-10 select-none">
-                {/* Planta */}
-                <div
-                  key={`plant-fallback-${selectedPlant.id}`}
-                  className="relative z-20 w-32 h-32 sm:w-40 sm:h-40 -mb-10 animate-in slide-in-from-top-6 fade-in duration-500 flex items-center justify-center"
+            {/* Selector de segunda planta para combos de dos piezas */}
+            {isTwoPiece && (
+              <div className="relative z-10 w-full mt-2 pt-3 border-t border-crema-dark/50 text-left space-y-2">
+                <span
+                  id="secondary-plant-label"
+                  className="block text-xs font-bold text-tierra"
                 >
-                  <Image
-                    src={selectedPlant.image}
-                    alt={selectedPlant.name}
-                    width={150}
-                    height={150}
-                    className="object-contain drop-shadow-md"
-                  />
-                </div>
-
-                {/* Maceta en tarjeta contenida con marco rústico */}
+                  {dict.comboBuilder.secondaryBasketLabel}
+                </span>
                 <div
-                  key={`planter-fallback-${selectedPlanter.id}`}
-                  className="relative z-10 w-44 h-44 sm:w-48 sm:h-48 rounded-2xl overflow-hidden animate-in slide-in-from-bottom-6 fade-in duration-500 shadow-md border border-crema-dark bg-crema-tint/20"
+                  role="group"
+                  aria-labelledby="secondary-plant-label"
+                  className="flex flex-wrap gap-1.5"
                 >
-                  <Image
-                    src={selectedPlanter.images[0]}
-                    alt={selectedPlanter.name}
-                    fill
-                    sizes="200px"
-                    className="object-cover"
-                  />
+                  <button
+                    type="button"
+                    onClick={() => setSecondaryChoice("same")}
+                    className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border ${
+                      secondaryChoice === "same"
+                        ? "bg-salvia-dark text-white border-salvia-dark shadow-xs"
+                        : "bg-crema-tint/80 text-tierra border-crema-dark hover:bg-crema-dark"
+                    }`}
+                  >
+                    {dict.comboBuilder.samePlant} (
+                    {formatPrice(COMBO_SECOND_PLANT_CHARGED ? selectedPlant.price : 0)})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSecondaryChoice("none")}
+                    className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border ${
+                      secondaryChoice === "none"
+                        ? "bg-tierra text-white border-tierra shadow-xs"
+                        : "bg-crema-tint/80 text-tierra border-crema-dark hover:bg-crema-dark"
+                    }`}
+                  >
+                    {dict.comboBuilder.noPlant}
+                  </button>
+                  {availablePlants.map((plant) => {
+                    const locItem = getLocalizedPlant(plant, lang);
+                    return (
+                      <button
+                        key={`small-${plant.id}`}
+                        type="button"
+                        onClick={() => setSecondaryChoice(plant.id)}
+                        className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border ${
+                          secondaryChoice === plant.id
+                            ? "bg-salvia-dark text-white border-salvia-dark shadow-xs"
+                            : "bg-crema-tint/80 text-tierra border-crema-dark hover:bg-crema-dark"
+                        }`}
+                      >
+                        {locItem.name} (
+                        {formatPrice(COMBO_SECOND_PLANT_CHARGED ? plant.price : 0)})
+                      </button>
+                    );
+                  })}
                 </div>
-
-                {/* Sombra de apoyo */}
-                <div className="w-36 h-3.5 rounded-full bg-tierra/15 blur-xs mt-1" />
               </div>
             )}
 
             {/* Ficha rápida del ensamble */}
-            <div className="relative z-10 w-full mt-2 pt-4 border-t border-crema-dark/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-left">
-              <div>
+            <div className="relative z-10 w-full mt-2 pt-4 border-t border-crema-dark/60 flex flex-col sm:flex-row sm:items-start justify-between gap-3 text-left">
+              <div className="min-w-0 flex-1">
                 <span className="text-[10px] uppercase font-bold text-terracotta tracking-wider block">
-                  Combo Seleccionado
+                  {dict.comboBuilder.selectedComboLabel}
                 </span>
-                <h4 className="font-sans font-bold text-base text-tierra">
-                  {selectedPlanter.name === "Maceta Regadera Mediana" || selectedPlanter.slug === "maceta-tetera"
-                    ? selectedPlanter.name
-                    : `${selectedPlant.name} + ${selectedPlanter.name}`}
+                <h4 className="font-sans font-bold text-base text-tierra break-words">
+                  {displayComboTitle}
                 </h4>
-                <p className="text-xs text-tierra-muted">
-                  Color maceta: <span className="font-semibold text-tierra">{selectedColor}</span>
-                </p>
+                {activeColor && (
+                  <p className="text-xs text-tierra-muted mt-0.5">
+                    {dict.comboBuilder.planterColorLabel}{" "}
+                    <span className="font-semibold text-tierra">
+                      {formatColorLabel(activeColor, lang)}
+                    </span>
+                  </p>
+                )}
               </div>
 
-              <div className="text-right shrink-0">
+              <div className="text-left sm:text-right shrink-0">
                 <span className="text-[10px] uppercase font-bold text-tierra-light block">
-                  Precio Total
+                  {dict.comboBuilder.totalPriceLabel}
                 </span>
-                <span className="font-sans font-extrabold text-xl sm:text-2xl text-terracotta">
+                <span className="font-sans font-extrabold text-xl sm:text-2xl text-terracotta block">
                   {isPlanterPricePending ? (
                     <span className="text-sm sm:text-base font-bold text-terracotta">
-                      ${selectedPlant.price.toFixed(2)} + [PENDIENTE]
+                      ${selectedPlant.price.toFixed(2)} + {dict.comboBuilder.pendingLabel}
                     </span>
                   ) : (
                     formatPrice(totalPrice)
                   )}
                 </span>
+                {!isPlanterPricePending && (
+                  <span className="text-[11px] text-tierra-muted block mt-0.5 leading-snug max-w-[240px] sm:ml-auto">
+                    {priceBreakdown}
+                  </span>
+                )}
               </div>
             </div>
 
             {/* Selector de color para la maceta */}
-            {selectedPlanter.colors && selectedPlanter.colors.length > 0 && (
-              <div className="relative z-10 w-full pt-3 flex items-center justify-center gap-2">
+            {availableColors.length > 0 && (
+              <div className="relative z-10 w-full pt-3 flex flex-wrap items-center justify-center gap-2">
                 <span className="text-xs font-semibold text-tierra-muted mr-1">
-                  Color:
+                  {dict.comboBuilder.planterColorLabel}
                 </span>
-                {selectedPlanter.colors.map((color) => (
+                {availableColors.map((color) => (
                   <button
                     key={color}
+                    type="button"
                     onClick={() => setSelectedColor(color)}
                     className={`px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer border ${
-                      selectedColor === color
+                      activeColor === color
                         ? "bg-terracotta text-white border-terracotta shadow-xs scale-105"
                         : "bg-crema-tint/80 text-tierra border-crema-dark hover:bg-crema-dark"
                     }`}
                   >
-                    {color}
+                    {formatColorLabel(color, lang)}
                   </button>
                 ))}
               </div>
             )}
           </div>
 
-          {/* Panel de Evaluación en Tiempo Real (Verde o Amarillo de advertencia) */}
+          {/* Panel de Evaluación */}
           <div
             className={`p-5 rounded-2xl border transition-all duration-300 ${
               evaluation.isIdeal
@@ -336,9 +394,7 @@ export default function ManualComboBuilder() {
 
               <div className="space-y-1.5 flex-1">
                 <div className="flex items-center justify-between gap-2">
-                  <h5 className="font-sans font-bold text-sm">
-                    {evaluation.title}
-                  </h5>
+                  <h5 className="font-sans font-bold text-sm">{evaluation.title}</h5>
                   <span
                     className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
                       evaluation.isIdeal
@@ -350,24 +406,24 @@ export default function ManualComboBuilder() {
                   </span>
                 </div>
 
-                <p className="text-xs leading-relaxed">
-                  {evaluation.message}
-                </p>
+                <p className="text-xs leading-relaxed">{evaluation.message}</p>
 
                 {!evaluation.isIdeal && evaluation.suggestedPlant && (
                   <div className="pt-2 border-t border-amber-200/80 text-[11px] space-y-1">
                     <p>
-                      <strong>💡 Si te encantó esta maceta:</strong> Prueba con{" "}
+                      <strong>💡 {dict.comboBuilder.lovedPlanterTip}</strong>{" "}
+                      {dict.comboBuilder.tryWith}{" "}
                       <span className="italic">{evaluation.suggestedPlant}</span>.
                     </p>
                     {evaluation.suggestedPlanter && (
                       <p>
-                        <strong>🌱 Si te encantó esta planta:</strong> Prueba con{" "}
+                        <strong>🌱 {dict.comboBuilder.lovedPlantTip}</strong>{" "}
+                        {dict.comboBuilder.tryWith}{" "}
                         <span className="italic">{evaluation.suggestedPlanter}</span>.
                       </p>
                     )}
                     <p className="text-[10px] text-amber-700 italic pt-1">
-                      (Puedes ignorar esta sugerencia y ordenar el combo de todos modos si así lo prefieres).
+                      {dict.comboBuilder.ignoreSuggestionNote}
                     </p>
                   </div>
                 )}
@@ -384,34 +440,35 @@ export default function ManualComboBuilder() {
             {justAdded ? (
               <>
                 <Check size={20} weight="bold" />
-                <span>¡Combo Agregado al Carrito!</span>
+                <span>{dict.comboBuilder.comboAdded}</span>
               </>
             ) : (
               <>
                 <ShoppingBag size={20} weight="bold" />
                 <span>
                   {isPlanterPricePending
-                    ? `✓ Agregar Combo al Carrito • ${formatPrice(selectedPlant.price)} + [PENDIENTE: maceta]`
-                    : `✓ Agregar Combo al Carrito • ${formatPrice(totalPrice)}`}
+                    ? `${dict.comboBuilder.addComboCta} ${formatPrice(selectedPlant.price)} + ${dict.comboBuilder.pendingPlanterLabel}`
+                    : `${dict.comboBuilder.addComboCta} ${formatPrice(totalPrice)}`}
                 </span>
               </>
             )}
           </button>
         </div>
 
-        {/* COLUMNA DERECHA: Catálogo de Macetas (12 piezas incluyendo Corazón y Regadera Mediana) */}
+        {/* COLUMNA DERECHA: Catálogo de Macetas */}
         <div className="lg:col-span-3 space-y-3">
           <div className="flex items-center justify-between pb-2 border-b border-crema-dark/60">
             <h3 className="font-sans font-bold text-sm text-tierra flex items-center gap-1.5">
-              <span>2. Elige tu Maceta</span>
+              <span>{dict.comboBuilder.step2Planter}</span>
             </h3>
             <span className="text-[11px] text-tierra-muted">
-              {products.length} moldes
+              {products.length} {dict.comboBuilder.moldsSuffix}
             </span>
           </div>
 
           <div className="space-y-2.5 max-h-[580px] overflow-y-auto pr-1">
             {products.map((planter) => {
+              const locItem = getLocalizedProduct(planter, lang);
               const isSelected = selectedPlanter.id === planter.id;
               const hasTransp = Boolean(planter.transparentImage);
               const planterPriceText = planter.priceDisplay || formatPrice(planter.price);
@@ -421,8 +478,9 @@ export default function ManualComboBuilder() {
                   key={planter.id}
                   onClick={() => {
                     setSelectedPlanter(planter);
-                    if (planter.colors && planter.colors.length > 0) {
-                      setSelectedColor(planter.colors[0]);
+                    const nextColors = getAvailablePlanterColors(planter);
+                    if (nextColors.length > 0) {
+                      setSelectedColor(nextColors[0]);
                     }
                   }}
                   className={`w-full text-left p-3 rounded-2xl border transition-all cursor-pointer flex items-center gap-3 ${
@@ -434,7 +492,7 @@ export default function ManualComboBuilder() {
                   <div className="relative w-12 h-12 rounded-xl bg-crema-tint/80 border border-crema-dark/50 overflow-hidden shrink-0 flex items-center justify-center">
                     <Image
                       src={planter.transparentImage || planter.images[0]}
-                      alt={planter.name}
+                      alt={locItem.name}
                       fill
                       sizes="48px"
                       className={hasTransp ? "object-contain p-1" : "object-cover"}
@@ -443,7 +501,7 @@ export default function ManualComboBuilder() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-1">
                       <h4 className="font-sans font-bold text-xs text-tierra truncate">
-                        {planter.name}
+                        {locItem.name}
                       </h4>
                       <span className="text-xs font-bold text-terracotta shrink-0">
                         {planterPriceText}
@@ -451,9 +509,9 @@ export default function ManualComboBuilder() {
                     </div>
                     <div className="flex items-center gap-1.5 pt-0.5">
                       <span className="text-[10px] text-tierra-muted truncate">
-                        {planter.dimensions.formattedSummary || planter.dimensions.formatted}
+                        {locItem.dimensions.formattedSummary || locItem.dimensions.formatted}
                       </span>
-                      {hasTransp && (
+                      {process.env.NODE_ENV !== "production" && hasTransp && (
                         <span className="text-[9px] px-1 py-0.2 rounded bg-terracotta/15 text-terracotta font-medium shrink-0">
                           Sin fondo
                         </span>

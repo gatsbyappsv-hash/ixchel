@@ -3,16 +3,17 @@
 import React, { useState } from "react";
 import { CartItem } from "@/store/cartStore";
 import { formatPrice, siteConfig } from "@/config/site";
+import { fromCents, toCents } from "@/data/combos";
+import { useI18n } from "@/i18n/I18nContext";
+import { resolveCartItemDisplay } from "@/i18n/cartDisplay";
 import Button from "@/components/ui/Button";
 import {
   WhatsappLogo,
   CheckCircle,
   PaperPlaneTilt,
   LockSimple,
-  ShieldCheck,
   MapPin,
   Truck,
-  WarningCircle,
   PottedPlant,
 } from "@phosphor-icons/react";
 import confetti from "canvas-confetti";
@@ -36,6 +37,7 @@ export default function WhatsAppCheckoutBridge({
   subtotal,
   onSuccess,
 }: WhatsAppCheckoutBridgeProps) {
+  const { lang, dict, localePath } = useI18n();
   const [customer, setCustomer] = useState<CustomerDetails>({
     name: "",
     phone: "",
@@ -58,30 +60,92 @@ export default function WhatsAppCheckoutBridge({
 
   const validate = () => {
     const errs: Partial<CustomerDetails> = {};
-    if (!customer.name.trim()) errs.name = "Por favor ingresa tu nombre completo";
-    if (!customer.phone.trim()) errs.phone = "Por favor ingresa un número de teléfono o WhatsApp";
-    if (!customer.city.trim()) errs.city = "Por favor especifica tu ciudad, departamento o zona";
-    if (!customer.address.trim()) errs.address = "Por favor ingresa tu dirección o punto de entrega preferido";
+    if (!customer.name.trim()) errs.name = dict.checkout.errName;
+    if (!customer.phone.trim()) errs.phone = dict.checkout.errPhone;
+    if (!customer.city.trim()) errs.city = dict.checkout.errCity;
+    if (!customer.address.trim()) errs.address = dict.checkout.errAddress;
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
 
   const buildWhatsAppMessage = () => {
     const productLines = items
-      .map(
-        (item) => {
-          const details = [
-            item.selectedColor ? `Color: ${item.selectedColor}` : null,
-            item.product.sizeLabel || null,
-          ]
-            .filter(Boolean)
-            .join(", ");
-          return `• ${item.quantity}x *${item.product.name}*${details ? ` (${details})` : ""} — ${formatPrice(
-            item.product.price * item.quantity
-          )}`;
-        }
-      )
+      .map((item) => {
+        const lineTotal = fromCents(toCents(item.product.price) * item.quantity);
+        const resolved = resolveCartItemDisplay(item, lang);
+        const details = [
+          resolved.colorLabel ? `Color: ${resolved.colorLabel}` : null,
+          resolved.sizeLabel || null,
+        ]
+          .filter(Boolean)
+          .join(", ");
+
+        // En inglés, incluir el nombre original en español entre paréntesis (Parte C6)
+        const itemTitle =
+          lang === "en" && resolved.displayName !== resolved.canonicalSpanishName
+            ? `${resolved.displayName} (${resolved.canonicalSpanishName})`
+            : resolved.displayName;
+
+        const comboPlantDetails = resolved.twoPiecePlants
+          ? lang === "en"
+            ? `\n   ↳ Medium basket: ${resolved.twoPiecePlants.primaryName} (${formatPrice(
+                resolved.twoPiecePlants.primaryPrice
+              )}) · Small basket: ${
+                resolved.twoPiecePlants.secondaryName
+                  ? `${resolved.twoPiecePlants.secondaryName} (${formatPrice(
+                      resolved.twoPiecePlants.secondaryPrice ?? 0
+                    )})`
+                  : "No plant"
+              }`
+            : `\n   ↳ Cesta mediana: ${resolved.twoPiecePlants.primaryName} (${formatPrice(
+                resolved.twoPiecePlants.primaryPrice
+              )}) · Cesta pequeña: ${
+                resolved.twoPiecePlants.secondaryName
+                  ? `${resolved.twoPiecePlants.secondaryName} (${formatPrice(
+                      resolved.twoPiecePlants.secondaryPrice ?? 0
+                    )})`
+                  : "Sin planta"
+              }`
+          : "";
+
+        return `• ${item.quantity}x *${itemTitle}*${details ? ` (${details})` : ""} — ${formatPrice(
+          lineTotal
+        )}${comboPlantDetails}`;
+      })
       .join("\n");
+
+    if (lang === "en") {
+      const deliveryText =
+        deliveryMode === "pickup"
+          ? "Meet-up point (recommended)"
+          : "Home delivery (Ixchel is not responsible for the live plant)";
+
+      const disclaimerText =
+        hasPlantCombo && deliveryMode === "delivery"
+          ? "\n• *Botanical notice:* The customer accepts responsibility for the live plant's condition during home delivery transit."
+          : "";
+
+      const message = `🌵 *Hi Ixchel!*
+I'd like to place the following order for handmade planters and pieces:
+
+📦 *ORDER DETAILS:*
+${productLines}
+
+💰 *ESTIMATED TOTAL:* ${formatPrice(subtotal)}
+
+📍 *DELIVERY INFORMATION:*
+• *Delivery method:* ${deliveryText}${disclaimerText}
+• *Name:* ${customer.name}
+• *Contact phone:* ${customer.phone}
+• *City / Area:* ${customer.city}
+• *Address / Landmark:* ${customer.address}${
+        customer.notes ? `\n• *Special notes:* ${customer.notes}` : ""
+      }
+
+Could you confirm availability and payment methods to coordinate delivery? Thank you!`;
+
+      return encodeURIComponent(message);
+    }
 
     const deliveryText =
       deliveryMode === "pickup"
@@ -125,7 +189,6 @@ ${productLines}
     const waUrl = `https://wa.me/${siteConfig.whatsapp.number}?text=${encodedMessage}`;
     setGeneratedWhatsAppUrl(waUrl);
 
-    // Lanzar confeti de celebración artesanal
     try {
       confetti({
         particleCount: 60,
@@ -140,7 +203,6 @@ ${productLines}
     setOrderSent(true);
     setIsSubmitting(false);
 
-    // Abrir WhatsApp en nueva pestaña
     window.open(waUrl, "_blank", "noopener,noreferrer");
 
     if (onSuccess) {
@@ -157,21 +219,18 @@ ${productLines}
 
         <div className="space-y-2">
           <h3 className="font-sans font-extrabold text-2xl text-tierra">
-            ¡Tu pedido ha sido armado con éxito!
+            {dict.checkout.successTitle}
           </h3>
           <p className="text-sm text-tierra-muted max-w-md mx-auto leading-relaxed">
-            Se ha generado tu mensaje personalizado con la lista de macetas y datos
-            de entrega para el número oficial de <strong>Ixchel</strong>.
+            {dict.checkout.successBodyPrefix} <strong>Ixchel</strong>.
           </p>
         </div>
 
         <div className="p-4 rounded-xl bg-crema-tint/70 text-xs text-tierra space-y-1 text-left max-w-md mx-auto border border-crema-dark/60">
           <p className="font-bold text-salvia-dark">
-            ¿No se abrió WhatsApp automáticamente en tu dispositivo?
+            {dict.checkout.successFallbackTitle}
           </p>
-          <p className="text-tierra-muted">
-            Haz clic en el botón de abajo para enviar tu pedido manualmente:
-          </p>
+          <p className="text-tierra-muted">{dict.checkout.successFallbackBody}</p>
         </div>
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
@@ -182,11 +241,11 @@ ${productLines}
             size="lg"
             leftIcon={<WhatsappLogo size={22} weight="fill" />}
           >
-            Abrir WhatsApp de Ixchel Ahora
+            {dict.checkout.openWhatsappNow}
           </Button>
 
-          <Button href="/catalogo" variant="outline" size="lg">
-            Volver a la Tienda
+          <Button href={localePath("/catalogo")} variant="outline" size="lg">
+            {dict.checkout.backToStore}
           </Button>
         </div>
       </div>
@@ -200,13 +259,10 @@ ${productLines}
         <div className="p-5 rounded-2xl bg-luna/15 border-2 border-luna/40 text-tierra space-y-2">
           <div className="flex items-center gap-2 text-terracotta font-sans font-bold text-sm">
             <PottedPlant size={20} weight="fill" />
-            <span>Nota Importante sobre Combos con Planta Viva</span>
+            <span>{dict.checkout.plantNoticeTitle}</span>
           </div>
           <p className="text-xs text-tierra-muted leading-relaxed">
-            Por defecto, los combos con planta se coordinan en un punto de encuentro para
-            revisar que todo llegue en buen estado. Si prefieres envío a domicilio, puedes
-            seleccionarlo, entendiendo que Ixchel no se hace responsable por el estado de la
-            planta durante el trayecto.
+            {dict.checkout.plantNoticeBody}
           </p>
         </div>
       )}
@@ -218,7 +274,7 @@ ${productLines}
             1
           </div>
           <h3 className="font-sans font-bold text-base text-tierra">
-            Modalidad de Entrega
+            {dict.checkout.step1Title}
           </h3>
         </div>
 
@@ -232,23 +288,25 @@ ${productLines}
                 : "border-crema-dark bg-crema-tint/20 hover:border-salvia/40"
             }`}
           >
-            <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center justify-between mb-2 gap-2">
               <div className="flex items-center gap-2">
                 <MapPin
                   size={20}
                   weight="fill"
-                  className={deliveryMode === "pickup" ? "text-salvia-dark" : "text-tierra-muted"}
+                  className={
+                    deliveryMode === "pickup" ? "text-salvia-dark" : "text-tierra-muted"
+                  }
                 />
                 <span className="font-sans font-bold text-sm text-tierra">
-                  Punto de encuentro
+                  {dict.checkout.pickupTitle}
                 </span>
               </div>
-              <span className="text-[10px] uppercase font-extrabold px-2 py-0.5 rounded-full bg-salvia text-white">
-                Recomendado
+              <span className="text-[10px] uppercase font-extrabold px-2 py-0.5 rounded-full bg-salvia text-white shrink-0">
+                {dict.checkout.recommendedBadge}
               </span>
             </div>
             <p className="text-xs text-tierra-muted leading-relaxed">
-              Coordinamos un punto céntrico y seguro en El Salvador para revisar juntos tus piezas y plantas en perfecto estado.
+              {dict.checkout.pickupDesc}
             </p>
           </button>
 
@@ -266,17 +324,20 @@ ${productLines}
                 <Truck
                   size={20}
                   weight="fill"
-                  className={deliveryMode === "delivery" ? "text-terracotta" : "text-tierra-muted"}
+                  className={
+                    deliveryMode === "delivery" ? "text-terracotta" : "text-tierra-muted"
+                  }
                 />
                 <span className="font-sans font-bold text-sm text-tierra">
-                  Envío a domicilio
+                  {dict.checkout.deliveryTitle}
                 </span>
               </div>
             </div>
             <p className="text-xs text-tierra-muted leading-relaxed">
-              Servicio de mensajería directo. {hasPlantCombo && (
+              {dict.checkout.deliveryDesc}{" "}
+              {hasPlantCombo && (
                 <span className="font-semibold text-terracotta block pt-1">
-                  (Sin responsabilidad de Ixchel sobre la planta durante el traslado).
+                  {dict.checkout.deliveryPlantDisclaimer}
                 </span>
               )}
             </p>
@@ -291,7 +352,7 @@ ${productLines}
             2
           </div>
           <h3 className="font-sans font-bold text-base text-tierra">
-            Tus Datos de Contacto
+            {dict.checkout.step2Title}
           </h3>
         </div>
 
@@ -301,24 +362,20 @@ ${productLines}
               htmlFor="customer-name"
               className="block text-xs font-bold text-tierra"
             >
-              Nombre y Apellido *
+              {dict.checkout.nameLabel}
             </label>
             <input
               id="customer-name"
               type="text"
-              placeholder="Ej. María López"
+              placeholder={dict.checkout.namePlaceholder}
               value={customer.name}
-              onChange={(e) =>
-                setCustomer({ ...customer, name: e.target.value })
-              }
+              onChange={(e) => setCustomer({ ...customer, name: e.target.value })}
               className={`w-full px-3.5 py-2.5 rounded-xl border text-sm bg-crema-tint/30 text-tierra focus:outline-none focus:ring-2 focus:ring-terracotta ${
                 errors.name ? "border-red-500" : "border-crema-dark"
               }`}
             />
             {errors.name && (
-              <p className="text-[11px] text-red-600 font-medium">
-                {errors.name}
-              </p>
+              <p className="text-[11px] text-red-600 font-medium">{errors.name}</p>
             )}
           </div>
 
@@ -327,24 +384,20 @@ ${productLines}
               htmlFor="customer-phone"
               className="block text-xs font-bold text-tierra"
             >
-              Número de Teléfono / WhatsApp *
+              {dict.checkout.phoneLabel}
             </label>
             <input
               id="customer-phone"
               type="tel"
-              placeholder="Ej. 0000 0000"
+              placeholder={dict.checkout.phonePlaceholder}
               value={customer.phone}
-              onChange={(e) =>
-                setCustomer({ ...customer, phone: e.target.value })
-              }
+              onChange={(e) => setCustomer({ ...customer, phone: e.target.value })}
               className={`w-full px-3.5 py-2.5 rounded-xl border text-sm bg-crema-tint/30 text-tierra focus:outline-none focus:ring-2 focus:ring-terracotta ${
                 errors.phone ? "border-red-500" : "border-crema-dark"
               }`}
             />
             {errors.phone && (
-              <p className="text-[11px] text-red-600 font-medium">
-                {errors.phone}
-              </p>
+              <p className="text-[11px] text-red-600 font-medium">{errors.phone}</p>
             )}
           </div>
         </div>
@@ -357,7 +410,9 @@ ${productLines}
             3
           </div>
           <h3 className="font-sans font-bold text-base text-tierra">
-            {deliveryMode === "pickup" ? "Punto de Encuentro Deseado" : "Dirección de Entrega"}
+            {deliveryMode === "pickup"
+              ? dict.checkout.step3PickupTitle
+              : dict.checkout.step3DeliveryTitle}
           </h3>
         </div>
 
@@ -367,24 +422,20 @@ ${productLines}
               htmlFor="customer-city"
               className="block text-xs font-bold text-tierra"
             >
-              Ciudad, Municipio o Departamento *
+              {dict.checkout.cityLabel}
             </label>
             <input
               id="customer-city"
               type="text"
-              placeholder="Ej. Santa Tecla, La Libertad / San Salvador"
+              placeholder={dict.checkout.cityPlaceholder}
               value={customer.city}
-              onChange={(e) =>
-                setCustomer({ ...customer, city: e.target.value })
-              }
+              onChange={(e) => setCustomer({ ...customer, city: e.target.value })}
               className={`w-full px-3.5 py-2.5 rounded-xl border text-sm bg-crema-tint/30 text-tierra focus:outline-none focus:ring-2 focus:ring-salvia ${
                 errors.city ? "border-red-500" : "border-crema-dark"
               }`}
             />
             {errors.city && (
-              <p className="text-[11px] text-red-600 font-medium">
-                {errors.city}
-              </p>
+              <p className="text-[11px] text-red-600 font-medium">{errors.city}</p>
             )}
           </div>
 
@@ -394,29 +445,25 @@ ${productLines}
               className="block text-xs font-bold text-tierra"
             >
               {deliveryMode === "pickup"
-                ? "Punto de encuentro sugerido o referencia *"
-                : "Dirección exacta o punto de referencia *"}
+                ? dict.checkout.addressPickupLabel
+                : dict.checkout.addressDeliveryLabel}
             </label>
             <input
               id="customer-address"
               type="text"
               placeholder={
                 deliveryMode === "pickup"
-                  ? "Ej. C.C. Multiplaza, Plaza Merliot, La Gran Vía, etc."
-                  : "Ej. Colonia Las Rosas, Calle Los Pinos #12, frente al parque"
+                  ? dict.checkout.addressPickupPlaceholder
+                  : dict.checkout.addressDeliveryPlaceholder
               }
               value={customer.address}
-              onChange={(e) =>
-                setCustomer({ ...customer, address: e.target.value })
-              }
+              onChange={(e) => setCustomer({ ...customer, address: e.target.value })}
               className={`w-full px-3.5 py-2.5 rounded-xl border text-sm bg-crema-tint/30 text-tierra focus:outline-none focus:ring-2 focus:ring-salvia ${
                 errors.address ? "border-red-500" : "border-crema-dark"
               }`}
             />
             {errors.address && (
-              <p className="text-[11px] text-red-600 font-medium">
-                {errors.address}
-              </p>
+              <p className="text-[11px] text-red-600 font-medium">{errors.address}</p>
             )}
           </div>
 
@@ -425,16 +472,14 @@ ${productLines}
               htmlFor="customer-notes"
               className="block text-xs font-bold text-tierra"
             >
-              Notas especiales o dedicatoria (Opcional)
+              {dict.checkout.notesLabel}
             </label>
             <textarea
               id="customer-notes"
               rows={2}
-              placeholder="Ej. Es un regalo de cumpleaños para mi mamá, ¿pueden incluir una tarjetita con su nombre?"
+              placeholder={dict.checkout.notesPlaceholder}
               value={customer.notes}
-              onChange={(e) =>
-                setCustomer({ ...customer, notes: e.target.value })
-              }
+              onChange={(e) => setCustomer({ ...customer, notes: e.target.value })}
               className="w-full px-3.5 py-2 rounded-xl border border-crema-dark text-sm bg-crema-tint/30 text-tierra focus:outline-none focus:ring-2 focus:ring-terracotta"
             />
           </div>
@@ -452,12 +497,12 @@ ${productLines}
           leftIcon={<WhatsappLogo size={22} weight="fill" />}
           rightIcon={<PaperPlaneTilt size={18} weight="bold" />}
         >
-          Confirmar y Enviar Pedido a WhatsApp
+          {dict.checkout.submitBtn}
         </Button>
 
         <div className="flex items-center justify-center gap-2 text-xs text-tierra-muted">
           <LockSimple size={14} className="text-salvia" />
-          <span>Tus datos son privados y solo se usan para coordinar este pedido.</span>
+          <span>{dict.checkout.privacyNote}</span>
         </div>
       </div>
     </form>

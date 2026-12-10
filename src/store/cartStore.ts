@@ -104,10 +104,11 @@ export const useCartStore = create<CartState>()(
       },
 
       getSubtotal: () => {
-        return get().items.reduce(
-          (sum, item) => sum + item.product.price * item.quantity,
+        const totalCents = get().items.reduce(
+          (sum, item) => sum + Math.round(item.product.price * 100) * item.quantity,
           0
         );
+        return totalCents / 100;
       },
     }),
     {

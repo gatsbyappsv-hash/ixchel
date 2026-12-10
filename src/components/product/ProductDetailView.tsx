@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Product, products, getDiscountPercentage } from "@/data/products";
 import { formatPrice, siteConfig } from "@/config/site";
+import { formatColorLabel } from "@/data/combos";
 import { useCartStore } from "@/store/cartStore";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
@@ -24,18 +25,25 @@ import {
   Gift,
 } from "@phosphor-icons/react";
 import { triggerCartAnimation } from "@/lib/cartAnimation";
+import { useI18n } from "@/i18n/I18nContext";
+import { getLocalizedProduct } from "@/i18n/localize";
 
 interface ProductDetailViewProps {
   product: Product;
 }
 
 export default function ProductDetailView({ product }: ProductDetailViewProps) {
+  const { lang, dict, localePath } = useI18n();
+  const loc = getLocalizedProduct(product, lang);
   const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
-  const availableColorList = product.colors && product.colors.length > 0
-    ? product.colors
-    : ["Blanco Base", "Café", "Rojo"];
-  const [selectedColor, setSelectedColor] = useState<string>(availableColorList[0] || "Blanco Base");
+  const availableColorList =
+    product.colors && product.colors.length > 0
+      ? product.colors
+      : ["Blanco Base", "Café", "Rojo"];
+  const [selectedColor, setSelectedColor] = useState<string>(
+    availableColorList[0] || "Blanco Base"
+  );
   const [justAdded, setJustAdded] = useState(false);
   const addItem = useCartStore((state) => state.addItem);
   const discount = getDiscountPercentage(product);
@@ -52,7 +60,11 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
     .slice(0, 3);
 
   const formattedPrice = product.priceDisplay || formatPrice(product.price);
-  const whatsappInquiryMessage = `¡Hola Ixchel! \u{1F335} Estoy interesado en la *${product.name}* (Color: ${selectedColor}, ${formattedPrice}). ¿Tienen disponibilidad inmediata para entrega?`;
+  const displayColor = formatColorLabel(selectedColor, lang);
+  const whatsappInquiryMessage =
+    lang === "en"
+      ? `Hi Ixchel! \u{1F335} I'm interested in the *${loc.name} (${product.name})* (Color: ${displayColor}, ${formattedPrice}). Do you have it available for delivery?`
+      : `¡Hola Ixchel! \u{1F335} Estoy interesado en la *${product.name}* (Color: ${selectedColor}, ${formattedPrice}). ¿Tienen disponibilidad inmediata para entrega?`;
 
   return (
     <div className="min-h-screen bg-crema pb-24">
@@ -62,17 +74,18 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
           className="flex items-center gap-2 text-xs text-tierra-muted"
           aria-label="Breadcrumb"
         >
-          <Link href="/" className="hover:text-terracotta transition-colors">
-            Inicio
+          <Link href={localePath("/")} className="hover:text-terracotta transition-colors">
+            {dict.productDetail.breadcrumbHome}
           </Link>
           <CaretRight size={12} />
-          <Link href="/catalogo" className="hover:text-terracotta transition-colors">
-            Catálogo
+          <Link
+            href={localePath("/catalogo")}
+            className="hover:text-terracotta transition-colors"
+          >
+            {dict.productDetail.breadcrumbCatalog}
           </Link>
           <CaretRight size={12} />
-          <span className="text-tierra font-semibold truncate">
-            {product.name}
-          </span>
+          <span className="text-tierra font-semibold truncate">{loc.name}</span>
         </nav>
       </div>
 
@@ -85,7 +98,7 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
             <div className="relative aspect-4/3 sm:aspect-square rounded-3xl overflow-hidden bg-blanco-artesanal border border-crema-dark shadow-md">
               <Image
                 src={product.images[selectedImage]}
-                alt={`${product.name} vista principal`}
+                alt={`${loc.name} ${dict.productDetail.mainViewSuffix}`}
                 fill
                 priority
                 sizes="(max-width: 1024px) 100vw, 50vw"
@@ -95,18 +108,23 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
               <div className="absolute top-4 left-4 z-10 flex flex-col gap-2 items-start">
                 {product.onSale && discount && (
                   <span className="px-3 py-1 rounded-full text-xs font-bold bg-terracotta text-white shadow-md font-sans">
-                    Oferta -{discount}%
+                    {dict.productDetail.salePrefix} -{discount}%
                   </span>
                 )}
                 {product.isPromotion && (
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-salvia text-white shadow-md font-sans tracking-tight">
                     <Gift size={14} weight="bold" />
-                    <span>{product.promotionBadge || "Incluye Suculenta Gratis"}</span>
+                    <span>
+                      {loc.promotionBadge || dict.productCard.freeSucculentDefault}
+                    </span>
                   </span>
                 )}
-                {product.badge && (
-                  <Badge variant="terracotta" className="bg-white/95 backdrop-blur-sm shadow-xs">
-                    {product.badge}
+                {loc.badge && (
+                  <Badge
+                    variant="terracotta"
+                    className="bg-white/95 backdrop-blur-sm shadow-xs"
+                  >
+                    {loc.badge}
                   </Badge>
                 )}
               </div>
@@ -124,11 +142,11 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
                         ? "border-terracotta scale-105 shadow-sm"
                         : "border-crema-dark opacity-70 hover:opacity-100"
                     }`}
-                    aria-label={`Ver foto ${idx + 1} de ${product.name}`}
+                    aria-label={`${dict.productDetail.viewPhotoPrefix} ${idx + 1} ${dict.productDetail.viewPhotoOf} ${loc.name}`}
                   >
                     <Image
                       src={img}
-                      alt={`${product.name} miniatura ${idx + 1}`}
+                      alt={`${loc.name} ${dict.productDetail.thumbnailPrefix} ${idx + 1}`}
                       fill
                       sizes="80px"
                       className="object-cover"
@@ -142,10 +160,10 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
             <div className="p-5 rounded-2xl bg-blanco-artesanal border border-crema-dark/60 space-y-2">
               <div className="flex items-center gap-2 text-xs font-bold text-salvia-dark uppercase tracking-wider">
                 <Sparkle size={15} weight="fill" className="text-luna" />
-                <span>Proceso en Nuestro Estudio</span>
+                <span>{dict.productDetail.studioProcessTitle}</span>
               </div>
               <p className="text-xs text-tierra-muted leading-relaxed font-sans">
-                {product.craftProcess}
+                {loc.craftProcess}
               </p>
             </div>
           </div>
@@ -153,22 +171,25 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
           {/* Columna Derecha: Información de Compra y Cuidados */}
           <div className="lg:col-span-6 space-y-6">
             <div>
-              <div className="flex items-center gap-2 mb-2">
-                <Badge variant="salvia">{product.finishLabel}</Badge>
-                {product.sizeLabel ? <Badge variant="outline">{product.sizeLabel}</Badge> : null}
+              <div className="flex flex-wrap items-center gap-2 mb-2">
+                <Badge variant="salvia">{loc.finishLabel}</Badge>
+                {loc.sizeLabel ? <Badge variant="outline">{loc.sizeLabel}</Badge> : null}
                 {product.isPromotion && (
-                  <Badge variant="salvia" className="bg-salvia/20 text-salvia-dark border-salvia/40 font-bold">
-                    {product.promotionBadge || "Incluye Suculenta Gratis"}
+                  <Badge
+                    variant="salvia"
+                    className="bg-salvia/20 text-salvia-dark border-salvia/40 font-bold"
+                  >
+                    {loc.promotionBadge || dict.productCard.freeSucculentDefault}
                   </Badge>
                 )}
               </div>
 
               <h1 className="font-sans font-extrabold text-3xl sm:text-4xl text-tierra tracking-tight">
-                {product.name}
+                {loc.name}
               </h1>
 
               <p className="text-sm font-medium text-salvia-dark mt-1 font-sans">
-                {product.subtitle}
+                {loc.subtitle}
               </p>
 
               {/* Precio */}
@@ -183,11 +204,11 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
                 )}
                 {product.onSale && discount && !product.priceDisplay && (
                   <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-terracotta/10 text-terracotta border border-terracotta/30">
-                    Ahorra {discount}%
+                    {dict.productDetail.savePrefix} {discount}%
                   </span>
                 )}
                 <span className="text-xs text-tierra-light">
-                  Precio unitario artesanal
+                  {dict.productDetail.unitPriceLabel}
                 </span>
               </div>
 
@@ -198,10 +219,11 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
                     <Gift size={18} weight="duotone" />
                   </div>
                   <div>
-                    <strong className="block font-bold text-tierra">¡Promoción Especial de Regalo!</strong>
+                    <strong className="block font-bold text-tierra">
+                      {dict.productDetail.promoCalloutTitle}
+                    </strong>
                     <span>
-                      {product.promotionNote ||
-                        "Esta pieza incluye una suculenta viva de obsequio en este mismo precio regular."}
+                      {loc.promotionNote || dict.productDetail.promoCalloutDefault}
                     </span>
                   </div>
                 </div>
@@ -210,7 +232,7 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
 
             {/* Descripción */}
             <div className="prose prose-sm text-tierra-muted leading-relaxed font-sans border-t border-b border-crema-dark/60 py-4">
-              <p>{product.description}</p>
+              <p>{loc.description}</p>
             </div>
 
             {/* Dimensiones y Drenaje */}
@@ -218,61 +240,74 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div className="p-3 rounded-xl bg-blanco-artesanal border border-crema-dark/50 text-center">
                   <span className="text-[10px] uppercase font-bold text-tierra-light block">
-                    Medidas (Ancho x Alto)
+                    {dict.productDetail.dimensionsLabel}
                   </span>
-                  <span className="text-xs sm:text-sm font-bold text-tierra block truncate" title={product.dimensions.formatted}>
-                    {product.dimensions.formattedSummary || product.dimensions.formatted}
+                  <span
+                    className="text-xs sm:text-sm font-bold text-tierra block truncate"
+                    title={loc.dimensions.formatted}
+                  >
+                    {loc.dimensions.formattedSummary || loc.dimensions.formatted}
                   </span>
                 </div>
 
                 <div className="p-3 rounded-xl bg-blanco-artesanal border border-crema-dark/50 text-center">
                   <span className="text-[10px] uppercase font-bold text-tierra-light block">
-                    Tipo de Medida
+                    {dict.productDetail.measureTypeLabel}
                   </span>
                   <span className="text-xs sm:text-sm font-bold text-salvia-dark">
-                    {product.dimensions.isApproximate ? "Aprox. (Molde)" : "Terminado"}
+                    {product.dimensions.isApproximate
+                      ? dict.productDetail.measureApprox
+                      : dict.productDetail.measureFinished}
                   </span>
                 </div>
 
                 <div className="p-3 rounded-xl bg-blanco-artesanal border border-crema-dark/50 text-center">
                   <span className="text-[10px] uppercase font-bold text-tierra-light block">
-                    Drenaje
+                    {dict.productDetail.drainageLabel}
                   </span>
                   <span className="text-sm font-bold text-salvia-dark">
-                    {product.drainage.toLowerCase().includes("sin") ? "Decorativo" : "Incluido"}
+                    {product.drainage.toLowerCase().includes("sin")
+                      ? dict.productDetail.drainageDecorative
+                      : dict.productDetail.drainageIncluded}
                   </span>
                 </div>
 
                 <div className="p-3 rounded-xl bg-blanco-artesanal border border-crema-dark/50 text-center">
                   <span className="text-[10px] uppercase font-bold text-tierra-light block">
-                    Plato
+                    {dict.productDetail.saucerLabel}
                   </span>
                   <span className="text-sm font-bold text-tierra">
-                    {product.includesSaucer ? "A juego" : "Opcional"}
+                    {product.includesSaucer
+                      ? dict.productDetail.saucerMatching
+                      : dict.productDetail.saucerOptional}
                   </span>
                 </div>
               </div>
 
-              {/* Fila con detalle completo y formato consistente Ancho x Alto (cm/in) */}
+              {/* Fila con detalle completo */}
               <div className="px-4 py-2.5 rounded-2xl bg-crema-tint/40 border border-crema-dark/50 text-xs text-tierra-muted flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
                 <div>
-                  <strong className="text-tierra font-bold">Medidas oficiales (cm/in):</strong>{" "}
-                  <span>{product.dimensions.formatted}</span>
+                  <strong className="text-tierra font-bold">
+                    {dict.productDetail.officialDimensionsLabel}
+                  </strong>{" "}
+                  <span>{loc.dimensions.formatted}</span>
                 </div>
                 {product.dimensions.isApproximate && (
                   <span className="text-[11px] text-terracotta font-medium italic">
-                    * {product.dimensions.approximateNote || "Medida aproximada basada en molde."}
+                    *{" "}
+                    {loc.dimensions.approximateNote ||
+                      dict.productDetail.defaultApproxNote}
                   </span>
                 )}
               </div>
 
-              {/* Disclaimer especial si aplica (ej. Florero Pata de Gato) */}
-              {product.dimensions.disclaimer && (
+              {/* Disclaimer especial si aplica */}
+              {loc.dimensions.disclaimer && (
                 <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-600/30 text-amber-900 text-xs flex items-start gap-2.5">
                   <span className="font-bold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded text-[10px] uppercase tracking-wider shrink-0">
-                    Aviso Importante
+                    {dict.productDetail.importantNotice}
                   </span>
-                  <span className="font-medium">{product.dimensions.disclaimer}</span>
+                  <span className="font-medium">{loc.dimensions.disclaimer}</span>
                 </div>
               )}
             </div>
@@ -281,10 +316,11 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
             <div className="p-4 rounded-2xl bg-blanco-artesanal border border-crema-dark/70 shadow-2xs space-y-2.5">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-tierra font-sans uppercase tracking-wider">
-                  Ediciones de Color
+                  {dict.productDetail.colorEditionsLabel}
                 </span>
                 <span className="text-xs font-semibold text-terracotta">
-                  Seleccionado: {selectedColor}
+                  {dict.productDetail.selectedLabel}{" "}
+                  {lang === "en" ? displayColor : selectedColor}
                 </span>
               </div>
 
@@ -293,11 +329,11 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
                   value={selectedColor}
                   onChange={(e) => setSelectedColor(e.target.value)}
                   className="flex-1 bg-crema-tint border border-crema-dark rounded-xl px-3.5 py-2.5 text-xs font-bold text-tierra focus:outline-none focus:ring-2 focus:ring-terracotta cursor-pointer"
-                  aria-label="Seleccionar color de la maceta"
+                  aria-label={dict.productDetail.selectColorAria}
                 >
                   {availableColorList.map((col) => (
                     <option key={col} value={col}>
-                      {col}
+                      {lang === "en" ? formatColorLabel(col, "en") : col}
                     </option>
                   ))}
                 </select>
@@ -309,33 +345,37 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
                     { name: "Rojo", bg: "bg-[#a63d2f]" },
                   ]
                     .filter((c) => availableColorList.includes(c.name))
-                    .map((c) => (
-                      <button
-                        key={c.name}
-                        type="button"
-                        onClick={() => setSelectedColor(c.name)}
-                        className={`w-8 h-8 rounded-full ${c.bg} transition-all cursor-pointer border-2 ${
-                          selectedColor === c.name
-                            ? "border-tierra scale-110 shadow-xs ring-2 ring-terracotta/40"
-                            : "border-transparent opacity-75 hover:opacity-100"
-                        }`}
-                        title={`Elegir color ${c.name}`}
-                        aria-label={`Color ${c.name}`}
-                      />
-                    ))}
+                    .map((c) => {
+                      const colLabel =
+                        lang === "en" ? formatColorLabel(c.name, "en") : c.name;
+                      return (
+                        <button
+                          key={c.name}
+                          type="button"
+                          onClick={() => setSelectedColor(c.name)}
+                          className={`w-8 h-8 rounded-full ${c.bg} transition-all cursor-pointer border-2 ${
+                            selectedColor === c.name
+                              ? "border-tierra scale-110 shadow-xs ring-2 ring-terracotta/40"
+                              : "border-transparent opacity-75 hover:opacity-100"
+                          }`}
+                          title={`${dict.productDetail.chooseColorTitlePrefix} ${colLabel}`}
+                          aria-label={`${dict.productDetail.colorAriaPrefix} ${colLabel}`}
+                        />
+                      );
+                    })}
                 </div>
               </div>
             </div>
 
             {/* Selector de Cantidad y Botón de Compra */}
             <div className="space-y-3 pt-2">
-              <div className="flex items-center gap-4">
+              <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 sm:gap-4">
                 {/* Control de cantidad */}
-                <div className="flex items-center border border-crema-dark rounded-full bg-blanco-artesanal p-1 shadow-2xs">
+                <div className="flex items-center border border-crema-dark rounded-full bg-blanco-artesanal p-1 shadow-2xs shrink-0">
                   <button
                     onClick={() => setQuantity(Math.max(1, quantity - 1))}
                     className="w-9 h-9 flex items-center justify-center rounded-full text-tierra hover:bg-crema-tint transition-colors cursor-pointer"
-                    aria-label="Disminuir cantidad"
+                    aria-label={dict.productDetail.decreaseQtyAria}
                   >
                     <Minus size={14} weight="bold" />
                   </button>
@@ -345,14 +385,14 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
                   <button
                     onClick={() => setQuantity(quantity + 1)}
                     className="w-9 h-9 flex items-center justify-center rounded-full text-tierra hover:bg-crema-tint transition-colors cursor-pointer"
-                    aria-label="Aumentar cantidad"
+                    aria-label={dict.productDetail.increaseQtyAria}
                   >
                     <Plus size={14} weight="bold" />
                   </button>
                 </div>
 
                 {/* Botón Añadir al Carrito */}
-                <div className="flex-1">
+                <div className="flex-1 min-w-[200px]">
                   <Button
                     id="add-to-cart-detail-btn"
                     onClick={(e) => handleAddToCart(e)}
@@ -368,10 +408,12 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
                     }
                   >
                     {justAdded
-                      ? "¡Agregado al carrito!"
+                      ? dict.productDetail.addedToCart
                       : product.priceDisplay
-                      ? `Agregar al Carrito • ${product.priceDisplay}`
-                      : `Agregar al Carrito • ${formatPrice(product.price * quantity)}`}
+                      ? `${dict.productDetail.addToCartPrefix} ${product.priceDisplay}`
+                      : `${dict.productDetail.addToCartPrefix} ${formatPrice(
+                          product.price * quantity
+                        )}`}
                   </Button>
                 </div>
               </div>
@@ -387,7 +429,7 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
                 fullWidth
                 leftIcon={<WhatsappLogo size={18} weight="fill" className="text-[#25D366]" />}
               >
-                Hacer una consulta sobre esta pieza por WhatsApp
+                {dict.productDetail.whatsappInquiryCta}
               </Button>
             </div>
 
@@ -395,8 +437,10 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
             <div className="p-4 rounded-xl bg-salvia/10 border border-salvia/20 flex items-start gap-3 text-xs text-salvia-dark">
               <ShieldCheck size={22} weight="duotone" className="shrink-0 text-salvia mt-0.5" />
               <div>
-                <strong className="block font-bold">Garantía de Entrega Intacta:</strong>
-                Empacamos cada maceta con viruta amortiguadora y cámara de aire. Si alguna pieza sufre durante el traslado, te enviamos un reemplazo sin costo.
+                <strong className="block font-bold">
+                  {dict.productDetail.guaranteeTitle}
+                </strong>
+                {dict.productDetail.guaranteeBody}
               </div>
             </div>
 
@@ -405,7 +449,7 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
               <div className="flex items-center gap-2 border-b border-crema-dark/50 pb-3">
                 <PottedPlant size={22} weight="duotone" className="text-terracotta" />
                 <h3 className="font-sans font-bold text-base text-tierra">
-                  Guía de Cuidados para tu Planta
+                  {dict.productDetail.careGuideTitle}
                 </h3>
               </div>
 
@@ -413,9 +457,11 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
                 <div className="flex items-start gap-2.5">
                   <PottedPlant size={16} weight="duotone" className="text-salvia shrink-0 mt-0.5" />
                   <div>
-                    <strong className="text-tierra block">Especies recomendadas:</strong>
+                    <strong className="text-tierra block">
+                      {dict.productDetail.recommendedSpeciesLabel}
+                    </strong>
                     <span className="text-tierra-muted">
-                      {product.plantCare.recommendedSpecies}
+                      {loc.plantCare.recommendedSpecies}
                     </span>
                   </div>
                 </div>
@@ -423,21 +469,26 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
                 <div className="flex items-start gap-2.5">
                   <Sun size={16} weight="duotone" className="text-luna shrink-0 mt-0.5" />
                   <div>
-                    <strong className="text-tierra block">Iluminación ideal:</strong>
-                    <span className="text-tierra-muted">{product.plantCare.light}</span>
+                    <strong className="text-tierra block">
+                      {dict.productDetail.idealLightLabel}
+                    </strong>
+                    <span className="text-tierra-muted">{loc.plantCare.light}</span>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-2.5">
                   <Drop size={16} weight="duotone" className="text-salvia shrink-0 mt-0.5" />
                   <div>
-                    <strong className="text-tierra block">Pauta de riego:</strong>
-                    <span className="text-tierra-muted">{product.plantCare.watering}</span>
+                    <strong className="text-tierra block">
+                      {dict.productDetail.wateringLabel}
+                    </strong>
+                    <span className="text-tierra-muted">{loc.plantCare.watering}</span>
                   </div>
                 </div>
 
                 <div className="p-3 rounded-lg bg-crema-tint/60 text-tierra-muted italic leading-relaxed">
-                  💡 <strong>Consejo de nuestro estudio:</strong> {product.plantCare.careTip}
+                  💡 <strong>{dict.productDetail.studioTipLabel}</strong>{" "}
+                  {loc.plantCare.careTip}
                 </div>
               </div>
             </div>
@@ -448,7 +499,7 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
         {relatedProducts.length > 0 && (
           <div className="mt-24 pt-12 border-t border-crema-dark/60">
             <h2 className="font-sans font-extrabold text-2xl sm:text-3xl text-tierra mb-8">
-              Otras piezas que te pueden encantar
+              {dict.productDetail.relatedTitle}
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
               {relatedProducts.map((relProduct) => (

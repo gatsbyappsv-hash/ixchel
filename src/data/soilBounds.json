@@ -1,0 +1,266 @@
+{
+  "palette": {
+    "wall_ao": [
+      44,
+      30,
+      20
+    ],
+    "base_dark": [
+      58,
+      42,
+      31
+    ],
+    "mid": [
+      78,
+      57,
+      41
+    ],
+    "mound_lit": [
+      95,
+      70,
+      51
+    ],
+    "grain_lo": [
+      41,
+      29,
+      20
+    ],
+    "grain_hi": [
+      114,
+      86,
+      64
+    ],
+    "pebble_1": [
+      164,
+      141,
+      114
+    ],
+    "pebble_2": [
+      136,
+      113,
+      88
+    ]
+  },
+  "slots": {
+    "maceta-auto-retro": {
+      "shape": "polygon",
+      "seed": 101,
+      "base": {
+        "src": "/images/composicion/tierra/maceta-auto-retro-soil-base-v2.png",
+        "x": 0.10959,
+        "y": 0.0,
+        "w": 0.59178,
+        "h": 0.12542,
+        "bytes": 2966
+      },
+      "lip": {
+        "src": "/images/composicion/tierra/maceta-auto-retro-soil-lip-v2.png",
+        "x": 0.11233,
+        "y": 0.05424,
+        "w": 0.58356,
+        "h": 0.07119,
+        "bytes": 1962
+      }
+    },
+    "combo-cestas-trenzadas__large": {
+      "shape": "ellipse",
+      "seed": 202,
+      "base": {
+        "src": "/images/composicion/tierra/combo-cestas-trenzadas-large-soil-base-v2.png",
+        "x": 0.04717,
+        "y": 0.02344,
+        "w": 0.52594,
+        "h": 0.29297,
+        "bytes": 4922
+      },
+      "lip": {
+        "src": "/images/composicion/tierra/combo-cestas-trenzadas-large-soil-lip-v2.png",
+        "x": 0.07075,
+        "y": 0.1875,
+        "w": 0.48113,
+        "h": 0.12891,
+        "bytes": 2565
+      }
+    },
+    "combo-cestas-trenzadas__small": {
+      "shape": "ellipse",
+      "seed": 203,
+      "base": {
+        "src": "/images/composicion/tierra/combo-cestas-trenzadas-small-soil-base-v2.png",
+        "x": 0.55425,
+        "y": 0.36719,
+        "w": 0.41038,
+        "h": 0.26953,
+        "bytes": 3848
+      },
+      "lip": {
+        "src": "/images/composicion/tierra/combo-cestas-trenzadas-small-soil-lip-v2.png",
+        "x": 0.57547,
+        "y": 0.51953,
+        "w": 0.37264,
+        "h": 0.11719,
+        "bytes": 1984
+      }
+    },
+    "maceta-vasija-curva": {
+      "shape": "polygon",
+      "seed": 303,
+      "base": {
+        "src": "/images/composicion/tierra/maceta-vasija-curva-soil-base-v2.png",
+        "x": 0.10864,
+        "y": 0.10065,
+        "w": 0.77437,
+        "h": 0.27597,
+        "bytes": 6501
+      },
+      "lip": {
+        "src": "/images/composicion/tierra/maceta-vasija-curva-soil-lip-v2.png",
+        "x": 0.1337,
+        "y": 0.25325,
+        "w": 0.69081,
+        "h": 0.12338,
+        "bytes": 3377
+      }
+    },
+    "maceta-vasija-estilo-barro": {
+      "shape": "ellipse",
+      "seed": 404,
+      "base": {
+        "src": "/images/composicion/tierra/maceta-vasija-estilo-barro-soil-base-v2.png",
+        "x": 0.16031,
+        "y": 0.00524,
+        "w": 0.67939,
+        "h": 0.18325,
+        "bytes": 5440
+      },
+      "lip": {
+        "src": "/images/composicion/tierra/maceta-vasija-estilo-barro-soil-lip-v2.png",
+        "x": 0.19593,
+        "y": 0.11257,
+        "w": 0.61578,
+        "h": 0.07592,
+        "bytes": 2695
+      }
+    },
+    "maceta-carrito-van-retro": {
+      "shape": "polygon",
+      "seed": 505,
+      "base": {
+        "src": "/images/composicion/tierra/maceta-carrito-van-retro-soil-base-v2.png",
+        "x": 0.17213,
+        "y": 0.00519,
+        "w": 0.67213,
+        "h": 0.13506,
+        "bytes": 4943
+      },
+      "lip": {
+        "src": "/images/composicion/tierra/maceta-carrito-van-retro-soil-lip-v2.png",
+        "x": 0.17213,
+        "y": 0.07532,
+        "w": 0.61066,
+        "h": 0.06494,
+        "bytes": 2677
+      }
+    },
+    "florero-pata-de-gato": {
+      "shape": "polygon",
+      "seed": 606,
+      "base": {
+        "src": "/images/composicion/tierra/florero-pata-de-gato-soil-base-v2.png",
+        "x": 0.22293,
+        "y": 0.0,
+        "w": 0.55414,
+        "h": 0.08966,
+        "bytes": 1315
+      },
+      "lip": {
+        "src": "/images/composicion/tierra/florero-pata-de-gato-soil-lip-v2.png",
+        "x": 0.2293,
+        "y": 0.03103,
+        "w": 0.54777,
+        "h": 0.05862,
+        "bytes": 1059
+      }
+    },
+    "maceta-casa-hongo": {
+      "shape": "polygon",
+      "seed": 707,
+      "base": {
+        "src": "/images/composicion/tierra/maceta-casa-hongo-soil-base-v2.png",
+        "x": 0.28729,
+        "y": 0.0,
+        "w": 0.41713,
+        "h": 0.11813,
+        "bytes": 2468
+      },
+      "lip": {
+        "src": "/images/composicion/tierra/maceta-casa-hongo-soil-lip-v2.png",
+        "x": 0.3011,
+        "y": 0.06593,
+        "w": 0.38674,
+        "h": 0.0522,
+        "bytes": 1437
+      }
+    },
+    "maceta-concha-organica": {
+      "shape": "polygon",
+      "seed": 808,
+      "base": {
+        "src": "/images/composicion/tierra/maceta-concha-organica-soil-base-v2.png",
+        "x": 0.07862,
+        "y": 0.11475,
+        "w": 0.63836,
+        "h": 0.41393,
+        "bytes": 5588
+      },
+      "lip": {
+        "src": "/images/composicion/tierra/maceta-concha-organica-soil-lip-v2.png",
+        "x": 0.13522,
+        "y": 0.34016,
+        "w": 0.51258,
+        "h": 0.18852,
+        "bytes": 2551
+      }
+    },
+    "maceta-corazon": {
+      "shape": "polygon",
+      "seed": 909,
+      "base": {
+        "src": "/images/composicion/tierra/maceta-corazon-soil-base-v2.png",
+        "x": 0.12581,
+        "y": 0.14717,
+        "w": 0.72581,
+        "h": 0.40755,
+        "bytes": 6961
+      },
+      "lip": {
+        "src": "/images/composicion/tierra/maceta-corazon-soil-lip-v2.png",
+        "x": 0.1871,
+        "y": 0.36981,
+        "w": 0.59677,
+        "h": 0.18491,
+        "bytes": 3087
+      }
+    },
+    "maceta-tetera": {
+      "shape": "ellipse",
+      "seed": 1010,
+      "base": {
+        "src": "/images/composicion/tierra/maceta-tetera-soil-base-v2.png",
+        "x": 0.25366,
+        "y": 0.00662,
+        "w": 0.50244,
+        "h": 0.19868,
+        "bytes": 3918
+      },
+      "lip": {
+        "src": "/images/composicion/tierra/maceta-tetera-soil-lip-v2.png",
+        "x": 0.27317,
+        "y": 0.11921,
+        "w": 0.46341,
+        "h": 0.08609,
+        "bytes": 2079
+      }
+    }
+  }
+}
