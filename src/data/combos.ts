@@ -290,7 +290,7 @@ export function evaluateCombo(
             message:
               "This species grows heavy stems and deep roots. In this small planter it could tip over or need repotting soon.",
             suggestedPlant: "Echeveria Serena, Callisia Pink, or Flor de las 11 (Moss Rose)",
-            suggestedPlanter: "Hanging Clay-Style Vessel Planter or Medium Woven Basket",
+            suggestedPlanter: "Hanging Clay-Style Vessel Planter or Curved Vessel Planter",
           }
         : {
             isIdeal: false,
@@ -300,7 +300,7 @@ export function evaluateCombo(
             message:
               "Esta especie desarrolla tallos pesados y raíces profundas. En esta maceta pequeña podría desestabilizarse o requerir trasplante a corto plazo.",
             suggestedPlant: "Echeveria Serena, Callisia Pink o Flor de las 11",
-            suggestedPlanter: "Maceta Vasija Estilo Barro o Cesta Mediana Trenzada",
+            suggestedPlanter: "Maceta Vasija Estilo Barro o Maceta Vasija Curva",
           };
     }
     return lang === "en"
@@ -413,24 +413,6 @@ export const surpriseCombos: SurpriseCombo[] = [
     },
   },
   {
-    id: "sorpresa-canasto-natural",
-    name: "Canasto Botánico Rústico",
-    tagline: "Callisia Pink en Cesta Mediana Trenzada",
-    plantId: "planta-callisia",
-    planterSlug: "cesta-grande-trenzada",
-    comboPrice: 5.99,
-    badge: "Elegancia Natural",
-    description:
-      "El follaje rosado y denso de la callisia llena generosamente el tazón trenzado con textura de mimbre artesanal.",
-    en: {
-      name: "Rustic Botanical Basket",
-      tagline: "Callisia Pink in Medium Woven Basket",
-      badge: "Natural Elegance",
-      description:
-        "Lush pink-tinted Callisia foliage generously fills this handmade woven-texture bowl.",
-    },
-  },
-  {
     id: "sorpresa-cascada-amor",
     name: "Cascada de Amor Colgante",
     tagline: "Callisia Pink en Maceta Vasija Estilo Barro Colgante",
@@ -482,24 +464,6 @@ export const surpriseCombos: SurpriseCombo[] = [
       badge: "Duo Set",
       description:
         "Traditional woven texture paired with plump rosettes to brighten desks and family entryways.",
-    },
-  },
-  {
-    id: "sorpresa-nido-silvestre",
-    name: "Nido Silvestre Mini",
-    tagline: "Echeveria Lilac Mist en Cesta Pequeña Trenzada",
-    plantId: "planta-echeveria-lilac",
-    planterSlug: "cesta-pequena-trenzada",
-    comboPrice: 3.25,
-    badge: "Mini Detalle",
-    description:
-      "Un formato íntimo y dulce para espacios reducidos o regalo botánico sorpresa.",
-    en: {
-      name: "Mini Wild Nest",
-      tagline: "Echeveria Lilac Mist in Small Woven Basket",
-      badge: "Mini Gift",
-      description:
-        "A sweet, compact pairing for small spaces or a thoughtful surprise botanical gift.",
     },
   },
   {
@@ -1040,12 +1004,6 @@ export const PLANTER_COLOR_IMAGES: Record<string, Record<string, string>> = {
   },
   "florero-pata-de-gato": {
     "Blanco Base": "/images/composicion/macetas/florero-pata-de-gato-v2.png",
-  },
-  "cesta-pequena-trenzada": {
-    "Blanco Base": "/images/cesta-pequena.png",
-  },
-  "cesta-grande-trenzada": {
-    "Blanco Base": "/images/cesta-grande.png",
   },
   "maceta-casa-hongo": {
     "Blanco Base": "/images/composicion/macetas/maceta-casa-hongo-encantada-v2.png",
