@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Product } from "@/data/products";
+import soilBoundsData from "@/data/soilBounds.json";
 import {
   Plant,
   PlanterSlot,
@@ -13,6 +14,24 @@ import {
   formatColorLabel,
   isTwoPiecePlanter,
 } from "@/data/combos";
+
+interface SoilSpriteBounds {
+  src: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  bytes: number;
+}
+
+interface SoilSlotData {
+  shape: string;
+  seed: number;
+  base: SoilSpriteBounds;
+  lip: SoilSpriteBounds;
+}
+
+const SOIL_SLOTS = soilBoundsData.slots as Record<string, SoilSlotData>;
 
 interface ComboStagePreviewProps {
   planter: Product;
@@ -214,10 +233,12 @@ export default function ComboStagePreview({
 
       const crownY = plant.crownAnchorY ?? (isRosette ? 0.88 : 0.55);
 
-      // Rosetas se hunden detrás del reborde frontal; colgantes apoyan su corona sobre el sustrato
+      // Parte A4 (v1.1): Rosetas bajan para que su base quede hundida ~8-14% por debajo
+      // del plano visible de la tierra (abrazadas por el labio de tierra y el reborde frontal);
+      // colgantes nacen del montículo de tierra y caen libremente por delante del reborde.
       const anchorY = isRosette
-        ? slot.plantAnchor.y + op.ry * 0.48
-        : slot.plantAnchor.y - op.ry * 0.05;
+        ? slot.plantAnchor.y + op.ry * 0.68
+        : slot.plantAnchor.y + op.ry * 0.08;
 
       const topRatio = anchorY - plantH * crownY;
       const leftRatio = slot.plantAnchor.x - plantW / 2;
@@ -230,51 +251,74 @@ export default function ComboStagePreview({
       };
 
       maskCss = isRosette
-        ? "linear-gradient(to bottom, #000 0%, #000 88%, transparent 100%)"
-        : "linear-gradient(to bottom, #000 0%, #000 91%, rgba(0,0,0,0.82) 100%)";
+        ? "linear-gradient(to bottom, #000 0%, #000 84%, rgba(0,0,0,0.52) 93%, transparent 100%)"
+        : "linear-gradient(to bottom, #000 0%, #000 90%, rgba(0,0,0,0.84) 100%)";
     }
+
+    const soilSlotKey =
+      slot.id === "main" ? planter.slug : `${planter.slug}__${slot.id}`;
+    const soilSlot = SOIL_SLOTS[soilSlotKey];
 
     return (
       <React.Fragment key={slot.id}>
-        {/* Capa 4: Sustrato orgánico suave dentro de la apertura */}
-        {plant && (
-          <div
+        {/* Capas A5 (oclusión interior + tierra con montículo y textura marrón cálido) */}
+        {plant && soilSlot ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={soilSlot.base.src}
+            alt=""
             aria-hidden="true"
-            className="absolute pointer-events-none rounded-[50%]"
+            decoding="async"
+            className="absolute pointer-events-none block"
             style={{
               zIndex: zBase,
-              left: `${((op.cx - op.rx * 0.96) * 100).toFixed(2)}%`,
-              top: `${((op.cy - op.ry * 0.68) * 100).toFixed(2)}%`,
-              width: `${(op.rx * 1.92 * 100).toFixed(2)}%`,
-              height: `${(op.ry * 1.62 * 100).toFixed(2)}%`,
-              background:
-                "radial-gradient(ellipse at 50% 48%, rgba(60,42,30,0.88) 0%, rgba(42,29,20,0.74) 56%, rgba(42,29,20,0) 100%)",
+              left: `${(soilSlot.base.x * 100).toFixed(3)}%`,
+              top: `${(soilSlot.base.y * 100).toFixed(3)}%`,
+              width: `${(soilSlot.base.w * 100).toFixed(3)}%`,
+              height: `${(soilSlot.base.h * 100).toFixed(3)}%`,
             }}
           />
+        ) : (
+          plant && (
+            <div
+              aria-hidden="true"
+              className="absolute pointer-events-none rounded-[50%]"
+              style={{
+                zIndex: zBase,
+                left: `${((op.cx - op.rx * 0.96) * 100).toFixed(2)}%`,
+                top: `${((op.cy - op.ry * 0.72) * 100).toFixed(2)}%`,
+                width: `${(op.rx * 1.92 * 100).toFixed(2)}%`,
+                height: `${(op.ry * 1.66 * 100).toFixed(2)}%`,
+                background:
+                  "radial-gradient(ellipse at 50% 42%, #5b4331 0%, #4a3526 58%, #3a2a1f 88%, rgba(58,42,31,0) 100%)",
+              }}
+            />
+          )
         )}
 
-        {/* Sombra de contacto de la planta sobre el sustrato */}
+        {/* Sombra de contacto + oclusión ambiental de la planta sobre la tierra (Parte A4/A5) */}
         {plant && (
           <div
             aria-hidden="true"
             className="absolute pointer-events-none rounded-[50%]"
             style={{
               zIndex: zBase + 1,
-              left: `${((op.cx - op.rx * 0.65) * 100).toFixed(2)}%`,
-              top: `${((op.cy - op.ry * 0.28) * 100).toFixed(2)}%`,
-              width: `${(op.rx * 1.3 * 100).toFixed(2)}%`,
-              height: `${(op.ry * 0.95 * 100).toFixed(2)}%`,
+              left: `${((op.cx - op.rx * 0.72) * 100).toFixed(2)}%`,
+              top: `${((op.cy - op.ry * 0.22) * 100).toFixed(2)}%`,
+              width: `${(op.rx * 1.44 * 100).toFixed(2)}%`,
+              height: `${(op.ry * 1.04 * 100).toFixed(2)}%`,
               background:
-                "radial-gradient(ellipse at 50% 50%, rgba(24,16,10,0.42) 0%, rgba(24,16,10,0) 80%)",
+                "radial-gradient(ellipse at 50% 50%, rgba(26,16,9,0.28) 0%, rgba(34,21,12,0.16) 54%, rgba(34,21,12,0) 82%)",
               filter: "blur(2px)",
             }}
           />
         )}
 
-        {/* Capa 5: Planta armonizada y con base hundida */}
+        {/* Capa planta armonizada y sembrada */}
         {plant && plantBoxStyle && (
           <div
-            className="absolute pointer-events-none transition-opacity duration-200 motion-reduce:transition-none"
+            key={`${slot.id}-${plant.id}-${mirrorAndTilt ? "m" : "n"}`}
+            className="absolute pointer-events-none animate-in fade-in duration-200 motion-reduce:animate-none"
             style={{
               ...plantBoxStyle,
               zIndex: zBase + 2,
@@ -298,7 +342,26 @@ export default function ComboStagePreview({
           </div>
         )}
 
-        {/* Capa 6: Reborde frontal de la maceta sobre la base de rosetas (Parte A2.6 y A3) */}
+        {/* Labio frontal de tierra con arenilla/perlita delante de la base de rosetas y debajo del reborde frontal (Parte A4/A5) */}
+        {plant && isRosette && soilSlot && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={soilSlot.lip.src}
+            alt=""
+            aria-hidden="true"
+            decoding="async"
+            className="absolute pointer-events-none block"
+            style={{
+              zIndex: zBase + 3,
+              left: `${(soilSlot.lip.x * 100).toFixed(3)}%`,
+              top: `${(soilSlot.lip.y * 100).toFixed(3)}%`,
+              width: `${(soilSlot.lip.w * 100).toFixed(3)}%`,
+              height: `${(soilSlot.lip.h * 100).toFixed(3)}%`,
+            }}
+          />
+        )}
+
+        {/* Reborde frontal de la maceta sobre la base de rosetas y el labio de tierra (Parte A5) */}
         {plant && isRosette && planterImgSrc && (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -341,9 +404,9 @@ export default function ComboStagePreview({
         compact ? "max-w-[260px]" : "max-w-[380px]"
       } aspect-[4/3] mx-auto my-2 select-none`}
     >
-      {/* Contenedor animado para crossfade suave de 180ms sin saltos de layout */}
+      {/* Contenedor animado para crossfade suave de 180ms al cambiar maceta o color (sin recargar tierra al cambiar planta) */}
       <div
-        key={transitionKey}
+        key={`${planter.id}-${selectedColor}`}
         className="relative w-full h-full animate-in fade-in duration-200 motion-reduce:animate-none"
       >
         {/* Bounding box exacto de la maceta (todas las capas en coordenadas 0–1 relativas a este bloque) */}

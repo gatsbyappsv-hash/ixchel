@@ -669,8 +669,8 @@ export const PLANTER_COMPOSITION_CONFIG: Record<string, PlanterCompositionConfig
 
   "florero-pata-de-gato": {
     aspectRatio: 157 / 290,
-    stageWidthRatio: 0.31,
-    stageBottomRatio: 0.1,
+    stageWidthRatio: 0.28,
+    stageBottomRatio: 0.06,
     slots: [
       {
         id: "main",

@@ -174,7 +174,7 @@ export default function ManualComboBuilder() {
                       <span className="text-[10px] text-tierra-muted truncate">
                         {plant.sizeLabel}
                       </span>
-                      {hasTransp && (
+                      {process.env.NODE_ENV !== "production" && hasTransp && (
                         <span className="text-[9px] px-1 py-0.2 rounded bg-salvia/20 text-salvia-dark font-medium shrink-0">
                           Sin fondo
                         </span>
@@ -486,7 +486,7 @@ export default function ManualComboBuilder() {
                       <span className="text-[10px] text-tierra-muted truncate">
                         {planter.dimensions.formattedSummary || planter.dimensions.formatted}
                       </span>
-                      {hasTransp && (
+                      {process.env.NODE_ENV !== "production" && hasTransp && (
                         <span className="text-[9px] px-1 py-0.2 rounded bg-terracotta/15 text-terracotta font-medium shrink-0">
                           Sin fondo
                         </span>
