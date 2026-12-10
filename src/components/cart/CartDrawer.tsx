@@ -6,7 +6,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCartStore } from "@/store/cartStore";
 import { formatPrice } from "@/config/site";
-import { formatColorLabel, fromCents, toCents } from "@/data/combos";
+import { fromCents, toCents } from "@/data/combos";
+import { useI18n } from "@/i18n/I18nContext";
+import { resolveCartItemDisplay } from "@/i18n/cartDisplay";
 import {
   X,
   Plus,
@@ -21,6 +23,7 @@ import Button from "@/components/ui/Button";
 
 export default function CartDrawer() {
   const pathname = usePathname();
+  const { lang, dict, localePath } = useI18n();
   const {
     items,
     isOpen,
@@ -35,12 +38,10 @@ export default function CartDrawer() {
   const totalItems = getTotalItems();
   const drawerRef = useRef<HTMLDivElement>(null);
 
-  // Close automatically on route change
   useEffect(() => {
     closeCart();
   }, [pathname, closeCart]);
 
-  // Close on Escape key press
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && isOpen) {
@@ -68,7 +69,7 @@ export default function CartDrawer() {
       aria-modal="true"
       aria-labelledby="cart-drawer-title"
     >
-      {/* Backdrop con desenfoque suave */}
+      {/* Backdrop */}
       <div
         className="fixed inset-0 bg-tierra/40 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
         onClick={closeCart}
@@ -88,17 +89,18 @@ export default function CartDrawer() {
               id="cart-drawer-title"
               className="font-sans font-bold text-lg text-tierra"
             >
-              Tu Carrito
+              {dict.cart.drawerTitle}
             </h2>
             <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-terracotta/10 text-terracotta">
-              {totalItems} {totalItems === 1 ? "pieza" : "piezas"}
+              {totalItems}{" "}
+              {totalItems === 1 ? dict.cart.pieceSingular : dict.cart.piecePlural}
             </span>
           </div>
 
           <button
             onClick={closeCart}
             className="p-2 text-tierra-muted hover:text-tierra hover:bg-crema-tint rounded-full transition-colors cursor-pointer"
-            aria-label="Cerrar carrito"
+            aria-label={dict.cart.closeCartAria}
           >
             <X size={20} />
           </button>
@@ -113,104 +115,116 @@ export default function CartDrawer() {
               </div>
               <div className="space-y-1">
                 <p className="font-sans font-bold text-lg text-tierra">
-                  Tu carrito está esperando por vida verde
+                  {dict.cart.emptyDrawerTitle}
                 </p>
                 <p className="text-xs text-tierra-muted max-w-xs leading-relaxed">
-                  Cada maceta que elijas está modelada con amor y lista para
-                  acompañar tus plantas favoritas.
+                  {dict.cart.emptyDrawerSubtitle}
                 </p>
               </div>
               <Button
                 variant="primary"
                 size="md"
                 onClick={closeCart}
-                href="/catalogo"
+                href={localePath("/catalogo")}
               >
-                Ver Catálogo de Macetas
+                {dict.cart.viewCatalogBtn}
               </Button>
             </div>
           ) : (
             <div className="space-y-3">
-              {items.map(({ product, quantity, selectedColor }) => (
-                <div
-                  key={`${product.id}-${selectedColor || "default"}`}
-                  className="flex gap-3.5 p-3.5 rounded-xl bg-blanco-artesanal border border-crema-dark/60 shadow-2xs"
-                >
-                  {/* Miniatura */}
-                  <div className="relative w-20 h-20 rounded-lg overflow-hidden shrink-0 bg-crema-tint">
-                    <Image
-                      src={product.images[0]}
-                      alt={product.name}
-                      fill
-                      sizes="80px"
-                      className="object-cover"
-                    />
-                  </div>
+              {items.map((item) => {
+                const { product, quantity, selectedColor } = item;
+                const resolved = resolveCartItemDisplay(item, lang);
+                return (
+                  <div
+                    key={`${product.id}-${selectedColor || "default"}`}
+                    className="flex gap-3.5 p-3.5 rounded-xl bg-blanco-artesanal border border-crema-dark/60 shadow-2xs"
+                  >
+                    {/* Miniatura */}
+                    <div className="relative w-20 h-20 rounded-lg overflow-hidden shrink-0 bg-crema-tint">
+                      <Image
+                        src={product.images[0]}
+                        alt={resolved.displayName}
+                        fill
+                        sizes="80px"
+                        className="object-cover"
+                      />
+                    </div>
 
-                  {/* Datos del producto */}
-                  <div className="flex-1 flex flex-col justify-between min-w-0">
-                    <div className="flex items-start justify-between gap-1">
-                      <div className="min-w-0">
-                        <h4 className="font-sans font-bold text-sm text-tierra leading-snug">
-                          {product.name}
-                        </h4>
-                        <p className="text-[11px] text-tierra-light">
-                          {selectedColor ? (
-                            <span className="font-semibold text-terracotta">
-                              Color: {formatColorLabel(selectedColor)}{product.sizeLabel ? " • " : ""}
-                            </span>
-                          ) : null}
-                          {product.sizeLabel}
-                        </p>
-                        {product.comboMeta && product.comboMeta.pieceCount >= 2 && (
-                          <p className="text-[10px] text-tierra-muted mt-0.5 leading-snug">
-                            Mediana: {product.comboMeta.primaryPlant.name} ({formatPrice(product.comboMeta.primaryPlant.price)}) · Pequeña:{" "}
-                            {product.comboMeta.secondaryPlant
-                              ? `${product.comboMeta.secondaryPlant.name} (${formatPrice(product.comboMeta.secondaryPlant.price)})`
-                              : "Sin planta"}
+                    {/* Datos del producto */}
+                    <div className="flex-1 flex flex-col justify-between min-w-0">
+                      <div className="flex items-start justify-between gap-1">
+                        <div className="min-w-0">
+                          <h4 className="font-sans font-bold text-sm text-tierra leading-snug">
+                            {resolved.displayName}
+                          </h4>
+                          <p className="text-[11px] text-tierra-light">
+                            {resolved.colorLabel ? (
+                              <span className="font-semibold text-terracotta">
+                                {dict.cart.colorLabel} {resolved.colorLabel}
+                                {resolved.sizeLabel ? " • " : ""}
+                              </span>
+                            ) : null}
+                            {resolved.sizeLabel}
                           </p>
-                        )}
+                          {resolved.twoPiecePlants && (
+                            <p className="text-[10px] text-tierra-muted mt-0.5 leading-snug">
+                              {dict.cart.mediumShort} {resolved.twoPiecePlants.primaryName} (
+                              {formatPrice(resolved.twoPiecePlants.primaryPrice)}) ·{" "}
+                              {dict.cart.smallShort}{" "}
+                              {resolved.twoPiecePlants.secondaryName
+                                ? `${resolved.twoPiecePlants.secondaryName} (${formatPrice(
+                                    resolved.twoPiecePlants.secondaryPrice ?? 0
+                                  )})`
+                                : dict.cart.noPlant}
+                            </p>
+                          )}
+                        </div>
+
+                        <button
+                          onClick={() => removeItem(product.id, selectedColor)}
+                          className="text-tierra-light hover:text-red-700 p-1 transition-colors cursor-pointer"
+                          title={dict.cart.removeTitle}
+                          aria-label={`${dict.cart.removeAriaPrefix} ${resolved.displayName}`}
+                        >
+                          <Trash size={16} />
+                        </button>
                       </div>
 
-                      <button
-                        onClick={() => removeItem(product.id, selectedColor)}
-                        className="text-tierra-light hover:text-red-700 p-1 transition-colors cursor-pointer"
-                        title="Eliminar del carrito"
-                        aria-label={`Eliminar ${product.name}`}
-                      >
-                        <Trash size={16} />
-                      </button>
-                    </div>
+                      {/* Controles de cantidad y precio */}
+                      <div className="flex items-center justify-between mt-2 pt-1 border-t border-crema-tint">
+                        <div className="flex items-center border border-crema-dark rounded-full bg-crema-tint/50">
+                          <button
+                            onClick={() =>
+                              updateQuantity(product.id, quantity - 1, selectedColor)
+                            }
+                            className="w-7 h-7 flex items-center justify-center text-tierra hover:bg-crema-dark/60 rounded-l-full cursor-pointer transition-colors"
+                            aria-label={dict.cart.decreaseAria}
+                          >
+                            <Minus size={12} weight="bold" />
+                          </button>
+                          <span className="w-8 text-center text-xs font-bold text-tierra select-none">
+                            {quantity}
+                          </span>
+                          <button
+                            onClick={() =>
+                              updateQuantity(product.id, quantity + 1, selectedColor)
+                            }
+                            className="w-7 h-7 flex items-center justify-center text-tierra hover:bg-crema-dark/60 rounded-r-full cursor-pointer transition-colors"
+                            aria-label={dict.cart.increaseAria}
+                          >
+                            <Plus size={12} weight="bold" />
+                          </button>
+                        </div>
 
-                    {/* Controles de cantidad y precio */}
-                    <div className="flex items-center justify-between mt-2 pt-1 border-t border-crema-tint">
-                      <div className="flex items-center border border-crema-dark rounded-full bg-crema-tint/50">
-                        <button
-                          onClick={() => updateQuantity(product.id, quantity - 1, selectedColor)}
-                          className="w-7 h-7 flex items-center justify-center text-tierra hover:bg-crema-dark/60 rounded-l-full cursor-pointer transition-colors"
-                          aria-label="Disminuir cantidad"
-                        >
-                          <Minus size={12} weight="bold" />
-                        </button>
-                        <span className="w-8 text-center text-xs font-bold text-tierra select-none">
-                          {quantity}
+                        <span className="font-bold text-sm text-terracotta">
+                          {formatPrice(fromCents(toCents(product.price) * quantity))}
                         </span>
-                        <button
-                          onClick={() => updateQuantity(product.id, quantity + 1, selectedColor)}
-                          className="w-7 h-7 flex items-center justify-center text-tierra hover:bg-crema-dark/60 rounded-r-full cursor-pointer transition-colors"
-                          aria-label="Aumentar cantidad"
-                        >
-                          <Plus size={12} weight="bold" />
-                        </button>
                       </div>
-
-                      <span className="font-bold text-sm text-terracotta">
-                        {formatPrice(fromCents(toCents(product.price) * quantity))}
-                      </span>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
@@ -218,45 +232,44 @@ export default function CartDrawer() {
         {/* Footer del Carrito */}
         {items.length > 0 && (
           <div className="p-5 border-t border-crema-dark bg-blanco-artesanal/95 space-y-3">
-            {/* Garantía de empaque artesanal */}
             <div className="flex items-center gap-2 text-[11px] text-salvia-dark bg-salvia/10 px-3 py-1.5 rounded-lg">
               <ShieldCheck size={18} weight="duotone" className="shrink-0 text-salvia" />
-              <span>Empaque protector antiroturas para cerámica garantizado.</span>
+              <span>{dict.cart.packagingGuarantee}</span>
             </div>
 
-            {/* Subtotal */}
             <div className="flex items-center justify-between text-base font-sans">
-              <span className="text-tierra-muted font-medium">Subtotal estimado</span>
+              <span className="text-tierra-muted font-medium">
+                {dict.cart.estimatedSubtotal}
+              </span>
               <span className="text-2xl font-bold text-terracotta">
                 {formatPrice(subtotal)}
               </span>
             </div>
 
             <p className="text-[11px] text-tierra-light leading-normal">
-              El costo de envío local o departamental se confirma directamente al coordinar por WhatsApp según tu zona.
+              {dict.cart.shippingNoteDrawer}
             </p>
 
-            {/* Acciones principales */}
             <div className="space-y-2 pt-1">
               <Button
                 variant="whatsapp"
                 size="lg"
                 fullWidth
-                href="/checkout"
+                href={localePath("/checkout")}
                 onClick={closeCart}
                 leftIcon={<WhatsappLogo size={20} weight="fill" />}
                 rightIcon={<ArrowRight size={18} weight="bold" />}
               >
-                Completar Pedido por WhatsApp
+                {dict.cart.completeViaWhatsapp}
               </Button>
 
               <div className="text-center">
                 <Link
-                  href="/carrito"
+                  href={localePath("/carrito")}
                   onClick={closeCart}
                   className="text-xs text-tierra-muted hover:text-terracotta font-medium underline underline-offset-4"
                 >
-                  Ver resumen detallado del carrito
+                  {dict.cart.viewDetailedCart}
                 </Link>
               </div>
             </div>

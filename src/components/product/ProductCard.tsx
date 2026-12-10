@@ -9,6 +9,8 @@ import { useCartStore } from "@/store/cartStore";
 import Badge from "@/components/ui/Badge";
 import { ShoppingBag, Check, Gift } from "@phosphor-icons/react";
 import { triggerCartAnimation } from "@/lib/cartAnimation";
+import { useI18n } from "@/i18n/I18nContext";
+import { getLocalizedProduct } from "@/i18n/localize";
 
 interface ProductCardProps {
   product: Product;
@@ -16,6 +18,8 @@ interface ProductCardProps {
 }
 
 export default function ProductCard({ product, className = "" }: ProductCardProps) {
+  const { lang, dict, localePath } = useI18n();
+  const loc = getLocalizedProduct(product, lang);
   const addItem = useCartStore((state) => state.addItem);
   const [justAdded, setJustAdded] = useState(false);
   const discount = getDiscountPercentage(product);
@@ -23,11 +27,18 @@ export default function ProductCard({ product, className = "" }: ProductCardProp
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    // Store canonical product object; display resolves dynamically via lang
     addItem(product, 1);
     triggerCartAnimation(e);
     setJustAdded(true);
     setTimeout(() => setJustAdded(false), 2200);
   };
+
+  const productHref = localePath(`/producto/${product.slug}`);
+  const finishText =
+    product.finishLabel === "Edición de Color" && (product.colors?.length ?? 0) >= 2
+      ? dict.productCard.multipleColors
+      : loc.finishLabel;
 
   return (
     <article
@@ -35,13 +46,13 @@ export default function ProductCard({ product, className = "" }: ProductCardProp
     >
       {/* Imagen del producto */}
       <Link
-        href={`/producto/${product.slug}`}
+        href={productHref}
         className="relative aspect-4/3 overflow-hidden bg-crema-tint/50 block focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta"
-        aria-label={`Ver detalle de ${product.name}`}
+        aria-label={`${dict.productCard.viewDetailPrefix} ${loc.name}`}
       >
         <Image
           src={product.images[0]}
-          alt={`${product.name} — pieza artesanal Ixchel`}
+          alt={`${loc.name} ${dict.productCard.artisanPieceSuffix}`}
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
@@ -56,19 +67,19 @@ export default function ProductCard({ product, className = "" }: ProductCardProp
           {product.isPromotion && (
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-salvia text-white shadow-xs font-sans tracking-tight">
               <Gift size={12} weight="bold" />
-              <span>{product.promotionBadge || "Incluye Suculenta Gratis"}</span>
+              <span>{loc.promotionBadge || dict.productCard.freeSucculentDefault}</span>
             </span>
           )}
-          {product.badge && (
+          {loc.badge && (
             <Badge variant="terracotta" className="bg-white/95 backdrop-blur-sm shadow-xs">
-              {product.badge}
+              {loc.badge}
             </Badge>
           )}
         </div>
         {/* Etiqueta de tamaño */}
         <div className="absolute bottom-3 right-3 z-10">
           <span className="text-[11px] font-sans font-medium px-2 py-0.5 rounded-md bg-tierra/70 text-crema backdrop-blur-xs">
-            {product.dimensions.formattedSummary || product.dimensions.diameter}
+            {loc.dimensions.formattedSummary || loc.dimensions.diameter}
           </span>
         </div>
       </Link>
@@ -78,23 +89,21 @@ export default function ProductCard({ product, className = "" }: ProductCardProp
         <div>
           <div className="flex items-center justify-between gap-2 mb-1.5">
             <span className="text-xs font-sans text-salvia-dark font-medium tracking-wide uppercase">
-              {product.finishLabel === "Edición de Color" && (product.colors?.length ?? 0) >= 2
-                ? "Varios colores"
-                : product.finishLabel}
+              {finishText}
             </span>
             {product.includesSaucer && (
-              <span className="text-[11px] text-tierra-light">Plato incluido</span>
+              <span className="text-[11px] text-tierra-light">
+                {dict.productCard.saucerIncluded}
+              </span>
             )}
           </div>
 
           <h3 className="font-sans font-bold text-lg text-tierra group-hover:text-terracotta transition-colors leading-snug">
-            <Link href={`/producto/${product.slug}`}>
-              {product.name}
-            </Link>
+            <Link href={productHref}>{loc.name}</Link>
           </h3>
 
           <p className="text-xs text-tierra-muted line-clamp-2 mt-1 leading-relaxed">
-            {product.shortDescription}
+            {loc.shortDescription}
           </p>
         </div>
 
@@ -102,7 +111,7 @@ export default function ProductCard({ product, className = "" }: ProductCardProp
         <div className="pt-3 border-t border-crema-dark/50 flex items-center justify-between gap-3">
           <div className="flex flex-col">
             <span className="text-[10px] uppercase tracking-wider text-tierra-light">
-              Precio
+              {dict.productCard.priceLabel}
             </span>
             <div className="flex items-baseline gap-1.5">
               <span className={`${product.priceDisplay ? "text-sm" : "text-xl"} font-bold text-terracotta font-sans`}>
@@ -123,17 +132,17 @@ export default function ProductCard({ product, className = "" }: ProductCardProp
                 ? "bg-salvia text-white"
                 : "bg-terracotta text-white hover:bg-terracotta-dark"
             }`}
-            aria-label={`Agregar ${product.name} al carrito`}
+            aria-label={`${dict.productCard.addAriaPrefix} ${loc.name} ${dict.productCard.addAriaSuffix}`}
           >
             {justAdded ? (
               <>
                 <Check size={14} weight="bold" />
-                <span>Agregado</span>
+                <span>{dict.productCard.added}</span>
               </>
             ) : (
               <>
                 <ShoppingBag size={14} weight="bold" />
-                <span>Agregar</span>
+                <span>{dict.productCard.add}</span>
               </>
             )}
           </button>

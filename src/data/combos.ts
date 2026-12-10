@@ -1,4 +1,5 @@
 import { Product } from "@/data/products";
+import type { Locale } from "@/i18n/config";
 
 export type PlantSize = "pequena" | "mediana" | "grande";
 export type PlantKind = "rosette" | "trailing";
@@ -9,7 +10,13 @@ export type PlantKind = "rosette" | "trailing";
  */
 export const COMBO_SECOND_PLANT_CHARGED = true;
 
-export function formatColorLabel(color: string): string {
+export function formatColorLabel(color: string, lang: Locale = "es"): string {
+  if (lang === "en") {
+    if (color === "Blanco Base" || color === "Blanco natural") return "Natural white";
+    if (color === "Café") return "Brown";
+    if (color === "Rojo") return "Red";
+    return color;
+  }
   if (color === "Blanco Base") return "Blanco natural";
   return color;
 }
@@ -24,6 +31,14 @@ export function fromCents(cents: number): number {
 
 export function isTwoPiecePlanter(planter: Product): boolean {
   return (planter.pieceCount ?? 1) >= 2;
+}
+
+export interface PlantEnFields {
+  name?: string;
+  subtitle: string;
+  sizeLabel: string;
+  description: string;
+  careTip: string;
 }
 
 export interface Plant {
@@ -41,6 +56,7 @@ export interface Plant {
   crownAnchorY?: number; // Posición vertical normalizada (0-1) de la base de la corona de follaje
   recommendedPlanterCategory: ("pequena" | "mediana" | "grande" | "colgante")[];
   careTip: string;
+  en?: PlantEnFields;
 }
 
 export interface ComboEvaluation {
@@ -53,6 +69,13 @@ export interface ComboEvaluation {
   suggestedPlanter?: string;
 }
 
+export interface SurpriseComboEnFields {
+  name: string;
+  tagline: string;
+  badge: string;
+  description: string;
+}
+
 export interface SurpriseCombo {
   id: string;
   name: string;
@@ -62,6 +85,7 @@ export interface SurpriseCombo {
   comboPrice: number;
   badge: string;
   description: string;
+  en?: SurpriseComboEnFields;
 }
 
 export const availablePlants: Plant[] = [
@@ -82,6 +106,13 @@ export const availablePlants: Plant[] = [
     crownAnchorY: 0.62,
     recommendedPlanterCategory: ["pequena", "colgante"],
     careTip: "Luz tamizada y riego cuando la superficie del sustrato esté seca.",
+    en: {
+      subtitle: "Trailing foliage with shimmering pink and green touches",
+      sizeLabel: "Small (Trailing)",
+      description:
+        "Dense stems of tiny variegated leaves that spill gracefully over the planter rim.",
+      careTip: "Filtered light and water when the soil surface feels dry.",
+    },
   },
 
   // 2. Echeveria Ives Fred Monstruosa
@@ -101,6 +132,13 @@ export const availablePlants: Plant[] = [
     crownAnchorY: 0.90,
     recommendedPlanterCategory: ["mediana", "pequena"],
     careTip: "Buena aireación y sustrato mineral con drenaje óptimo.",
+    en: {
+      subtitle: "Sculptural succulent with elongated iridescent leaves",
+      sizeLabel: "Medium (Sculptural)",
+      description:
+        "Collector variety with bold growth and striking coppery-green tones.",
+      careTip: "Good airflow and a well-draining mineral potting mix.",
+    },
   },
 
   // 3. Echeveria Lilac Mist
@@ -120,6 +158,13 @@ export const availablePlants: Plant[] = [
     crownAnchorY: 0.86,
     recommendedPlanterCategory: ["pequena", "colgante"],
     careTip: "Regar directo al sustrato sin encharcar el cogollo central.",
+    en: {
+      subtitle: "Compact succulent with fleshy lilac-mist leaves",
+      sizeLabel: "Small (Compact)",
+      description:
+        "Powdery leaves arranged in a tidy geometric rosette with soft pastel tones.",
+      careTip: "Water directly into the soil without pooling in the center rosette.",
+    },
   },
 
   // 4. Echeveria Serena
@@ -139,6 +184,13 @@ export const availablePlants: Plant[] = [
     crownAnchorY: 0.85,
     recommendedPlanterCategory: ["pequena", "colgante"],
     careTip: "Riego cada 10 a 14 días cuando la tierra esté seca al tacto.",
+    en: {
+      subtitle: "Plump rosette in pastel lilac and lavender tones",
+      sizeLabel: "Small (Rosette)",
+      description:
+        "Easy-care succulent with neat growth and iridescent symmetry. Ideal for bowls and low planters.",
+      careTip: "Water every 10 to 14 days when the soil is dry to the touch.",
+    },
   },
 
   // 5. Flor de las 11
@@ -158,10 +210,22 @@ export const availablePlants: Plant[] = [
     crownAnchorY: 0.44,
     recommendedPlanterCategory: ["pequena", "colgante"],
     careTip: "Ama el sol y temperaturas templadas; regar con moderación.",
+    en: {
+      name: "Flor de las 11 (Moss Rose)",
+      subtitle: "Trailing portulaca with warm-toned midday blooms",
+      sizeLabel: "Small (Blooming)",
+      description:
+        "Cheerful trailing greenery with buds that open around midday, bringing bright color to your space.",
+      careTip: "Loves sunshine and warm weather; water moderately.",
+    },
   },
 ];
 
-export function evaluateCombo(plant: Plant, planter: Product): ComboEvaluation {
+export function evaluateCombo(
+  plant: Plant,
+  planter: Product,
+  lang: Locale = "es"
+): ComboEvaluation {
   const planterCat = planter.sizeCategory;
 
   // 1. Compatibilidad Ideal
@@ -170,61 +234,108 @@ export function evaluateCombo(plant: Plant, planter: Product): ComboEvaluation {
     (plant.size === "mediana" && planterCat === "mediana") ||
     (plant.size === "pequena" && planterCat === "mediana")
   ) {
-    return {
-      isIdeal: true,
-      status: "ideal",
-      badgeText: "Combinación ideal",
-      title: "Equilibrio Botánico Perfecto",
-      message:
-        "El volumen radicular de esta planta se desarrollará pleno y cómodo en esta maceta. El drenaje y la profundidad son óptimos para su crecimiento saludable.",
-    };
+    return lang === "en"
+      ? {
+          isIdeal: true,
+          status: "ideal",
+          badgeText: "Ideal pairing",
+          title: "Balanced Botanical Match",
+          message:
+            "This plant's root volume will grow comfortably in this planter. The drainage and depth are well suited for healthy growth.",
+        }
+      : {
+          isIdeal: true,
+          status: "ideal",
+          badgeText: "Combinación ideal",
+          title: "Equilibrio Botánico Perfecto",
+          message:
+            "El volumen radicular de esta planta se desarrollará pleno y cómodo en esta maceta. El drenaje y la profundidad son óptimos para su crecimiento saludable.",
+        };
   }
 
   // 2. Planta Mediana en Maceta Pequeña
   if (plant.size === "mediana" && (planterCat === "pequena" || planterCat === "colgante")) {
-    return {
-      isIdeal: false,
-      status: "warning",
-      badgeText: "Crecimiento limitado",
-      title: "Aviso de Compatibilidad",
-      message:
-        "Esta planta tiende a crecer más de lo que esta maceta permite cómodamente — sus raíces podrían quedar apretadas con el tiempo.",
-      suggestedPlant: "Echeveria Serena, Echeveria Lilac Mist o Flor de las 11",
-      suggestedPlanter: "Combo Cestas Trenzadas, Maceta Vasija Curva o Maceta Carrito Van Retro",
-    };
+    return lang === "en"
+      ? {
+          isIdeal: false,
+          status: "warning",
+          badgeText: "Limited room",
+          title: "Compatibility Notice",
+          message:
+            "This plant tends to grow larger than this planter comfortably allows — its roots may get crowded over time.",
+          suggestedPlant: "Echeveria Serena, Echeveria Lilac Mist, or Flor de las 11 (Moss Rose)",
+          suggestedPlanter: "Woven Baskets Combo, Curved Vessel Planter, or Retro Van Planter",
+        }
+      : {
+          isIdeal: false,
+          status: "warning",
+          badgeText: "Crecimiento limitado",
+          title: "Aviso de Compatibilidad",
+          message:
+            "Esta planta tiende a crecer más de lo que esta maceta permite cómodamente — sus raíces podrían quedar apretadas con el tiempo.",
+          suggestedPlant: "Echeveria Serena, Echeveria Lilac Mist o Flor de las 11",
+          suggestedPlanter: "Combo Cestas Trenzadas, Maceta Vasija Curva o Maceta Carrito Van Retro",
+        };
   }
 
   // 3. Planta Grande en Maceta Pequeña o Mediana (Por si se añaden especies grandes a futuro)
   if (plant.size === "grande") {
     if (planterCat === "pequena" || planterCat === "colgante") {
-      return {
-        isIdeal: false,
-        status: "warning",
-        badgeText: "Raíces comprometidas",
-        title: "Capacidad Reducida",
-        message:
-          "Esta especie desarrolla tallos pesados y raíces profundas. En esta maceta pequeña podría desestabilizarse o requerir trasplante a corto plazo.",
-        suggestedPlant: "Echeveria Serena, Callisia Pink o Flor de las 11",
-        suggestedPlanter: "Maceta Vasija Estilo Barro o Cesta Mediana Trenzada",
-      };
+      return lang === "en"
+        ? {
+            isIdeal: false,
+            status: "warning",
+            badgeText: "Tight roots",
+            title: "Reduced Capacity",
+            message:
+              "This species grows heavy stems and deep roots. In this small planter it could tip over or need repotting soon.",
+            suggestedPlant: "Echeveria Serena, Callisia Pink, or Flor de las 11 (Moss Rose)",
+            suggestedPlanter: "Hanging Clay-Style Vessel Planter or Medium Woven Basket",
+          }
+        : {
+            isIdeal: false,
+            status: "warning",
+            badgeText: "Raíces comprometidas",
+            title: "Capacidad Reducida",
+            message:
+              "Esta especie desarrolla tallos pesados y raíces profundas. En esta maceta pequeña podría desestabilizarse o requerir trasplante a corto plazo.",
+            suggestedPlant: "Echeveria Serena, Callisia Pink o Flor de las 11",
+            suggestedPlanter: "Maceta Vasija Estilo Barro o Cesta Mediana Trenzada",
+          };
     }
-    return {
-      isIdeal: true,
-      status: "ideal",
-      badgeText: "Combinación equilibrada",
-      title: "Desarrollo Óptimo",
-      message:
-        "Maceta espaciosa que ofrece suficiente anclaje para una planta de porte majestuoso.",
-    };
+    return lang === "en"
+      ? {
+          isIdeal: true,
+          status: "ideal",
+          badgeText: "Balanced pairing",
+          title: "Optimal Growth",
+          message: "Roomy planter that offers solid anchoring for a larger statement plant.",
+        }
+      : {
+          isIdeal: true,
+          status: "ideal",
+          badgeText: "Combinación equilibrada",
+          title: "Desarrollo Óptimo",
+          message:
+            "Maceta espaciosa que ofrece suficiente anclaje para una planta de porte majestuoso.",
+        };
   }
 
-  return {
-    isIdeal: true,
-    status: "ideal",
-    badgeText: "Armonía Botánica",
-    title: "Buena Compatibilidad",
-    message: "Esta combinación es armoniosa para decorar tu hogar y cuidar de tus plantas.",
-  };
+  return lang === "en"
+    ? {
+        isIdeal: true,
+        status: "ideal",
+        badgeText: "Botanical Harmony",
+        title: "Good Compatibility",
+        message: "A harmonious pairing for decorating your home and caring for your plants.",
+      }
+    : {
+        isIdeal: true,
+        status: "ideal",
+        badgeText: "Armonía Botánica",
+        title: "Buena Compatibilidad",
+        message: "Esta combinación es armoniosa para decorar tu hogar y cuidar de tus plantas.",
+      };
 }
 
 // 15 Combos Pre-armados y Pre-aprobados para el Modo Sorpresa (Exclusivamente con las 5 especies reales de Ixchel)
@@ -239,6 +350,13 @@ export const surpriseCombos: SurpriseCombo[] = [
     badge: "Favorito Clásico",
     description:
       "Una roseta compacta que corona el asiento del auto clásico, creando una atmósfera nostálgica y encantadora.",
+    en: {
+      name: "The Vintage Traveler",
+      tagline: "Echeveria Serena in Retro Car Planter",
+      badge: "Classic Favorite",
+      description:
+        "A compact rosette crowning the vintage car cabin for a nostalgic, charming touch.",
+    },
   },
   {
     id: "sorpresa-hogar-hadas",
@@ -250,6 +368,13 @@ export const surpriseCombos: SurpriseCombo[] = [
     badge: "Mágico",
     description:
       "La alegre floración diurna asoma sobre la techumbre de hongo como un destello vivo en esta casita de cuento.",
+    en: {
+      name: "Enchanted Fairy Home",
+      tagline: "Flor de las 11 (Moss Rose) in Enchanted Mushroom House Planter",
+      badge: "Magical",
+      description:
+        "Cheerful midday blooms peek above the mushroom roof like a spark of life on this fairytale cottage.",
+    },
   },
   {
     id: "sorpresa-brisa-marina",
@@ -261,6 +386,13 @@ export const surpriseCombos: SurpriseCombo[] = [
     badge: "Costero",
     description:
       "Los tonos niebla lila de la roseta parecen una perla botánica anidada en el cuenco protector de la caracola marina.",
+    en: {
+      name: "Coastal Sea Breeze",
+      tagline: "Echeveria Lilac Mist in Organic Shell Planter",
+      badge: "Coastal",
+      description:
+        "The rosette's lilac-mist tones glow like a botanical pearl nestled inside the cradling shell bowl.",
+    },
   },
   {
     id: "sorpresa-ruta-camper",
@@ -272,6 +404,13 @@ export const surpriseCombos: SurpriseCombo[] = [
     badge: "Aventura",
     description:
       "Una furgoneta lista para rodar con botones florales vivos que aportan alegría y color a cualquier rincón.",
+    en: {
+      name: "Bohemian Camper Route",
+      tagline: "Flor de las 11 (Moss Rose) in Retro Van Planter",
+      badge: "Adventure",
+      description:
+        "A retro camper ready to roll with lively buds that bring color and cheer to any corner.",
+    },
   },
   {
     id: "sorpresa-canasto-natural",
@@ -283,6 +422,13 @@ export const surpriseCombos: SurpriseCombo[] = [
     badge: "Elegancia Natural",
     description:
       "El follaje rosado y denso de la callisia llena generosamente el tazón trenzado con textura de mimbre artesanal.",
+    en: {
+      name: "Rustic Botanical Basket",
+      tagline: "Callisia Pink in Medium Woven Basket",
+      badge: "Natural Elegance",
+      description:
+        "Lush pink-tinted Callisia foliage generously fills this handmade woven-texture bowl.",
+    },
   },
   {
     id: "sorpresa-cascada-amor",
@@ -294,6 +440,13 @@ export const surpriseCombos: SurpriseCombo[] = [
     badge: "Colgante",
     description:
       "Ramas delicadas de tonalidades rosa pastel que se derraman con gracia sobre el relieve tradicional en barro.",
+    en: {
+      name: "Hanging Cascade of Love",
+      tagline: "Callisia Pink in Hanging Clay-Style Vessel Planter",
+      badge: "Hanging",
+      description:
+        "Delicate pastel-pink trailing stems spilling gracefully over traditional clay-style relief.",
+    },
   },
   {
     id: "sorpresa-escultura-curva",
@@ -305,6 +458,13 @@ export const surpriseCombos: SurpriseCombo[] = [
     badge: "Zen",
     description:
       "Crecimiento escultórico exótico que resalta con elegancia pura frente a las líneas suaves de la vasija blanca.",
+    en: {
+      name: "Serene Curved Sculpture",
+      tagline: "Echeveria Ives Fred Monstruosa in Curved Vessel Planter",
+      badge: "Zen",
+      description:
+        "Bold sculptural growth standing out effortlessly against the soft lines of the white vessel.",
+    },
   },
   {
     id: "sorpresa-duo-rustico",
@@ -316,6 +476,13 @@ export const surpriseCombos: SurpriseCombo[] = [
     badge: "Set Dúo",
     description:
       "Textura de canasta tradicional con rosetas carnosas que alegran escritorios y recibidores familiares.",
+    en: {
+      name: "Wild Woven Basket Duo",
+      tagline: "Echeveria Serena in Woven Baskets Combo (Medium + Small)",
+      badge: "Duo Set",
+      description:
+        "Traditional woven texture paired with plump rosettes to brighten desks and family entryways.",
+    },
   },
   {
     id: "sorpresa-nido-silvestre",
@@ -327,6 +494,13 @@ export const surpriseCombos: SurpriseCombo[] = [
     badge: "Mini Detalle",
     description:
       "Un formato íntimo y dulce para espacios reducidos o regalo botánico sorpresa.",
+    en: {
+      name: "Mini Wild Nest",
+      tagline: "Echeveria Lilac Mist in Small Woven Basket",
+      badge: "Mini Gift",
+      description:
+        "A sweet, compact pairing for small spaces or a thoughtful surprise botanical gift.",
+    },
   },
   {
     id: "sorpresa-oasis-felino",
@@ -338,6 +512,13 @@ export const surpriseCombos: SurpriseCombo[] = [
     badge: "Pet Friendly",
     description:
       "El toque tierno y juguetón de la patita de gato coronada por una simétrica roseta lila pastel.",
+    en: {
+      name: "Botanical Cat Paw Tribute",
+      tagline: "Echeveria Serena in Cat Paw Vase",
+      badge: "Pet Friendly",
+      description:
+        "The playful charm of a cat paw vase topped with a symmetrical pastel-lilac rosette.",
+    },
   },
   {
     id: "sorpresa-bosque-niebla",
@@ -349,6 +530,13 @@ export const surpriseCombos: SurpriseCombo[] = [
     badge: "Fantasía",
     description:
       "La roseta compacta niebla lila brota sobre la techumbre de hongo creando un rincón de ensueño.",
+    en: {
+      name: "Enchanted Forest at Home",
+      tagline: "Echeveria Lilac Mist in Enchanted Mushroom House Planter",
+      badge: "Fantasy",
+      description:
+        "A compact lilac-mist rosette blooming atop the mushroom roof for a storybook nook.",
+    },
   },
   {
     id: "sorpresa-safari-camper",
@@ -360,6 +548,13 @@ export const surpriseCombos: SurpriseCombo[] = [
     badge: "Explorador",
     description:
       "Porte audaz y silueta llamativa en una van clásica lista para conquistar tu repisa favorita.",
+    en: {
+      name: "Botanical Safari Van",
+      tagline: "Echeveria Ives Fred Monstruosa in Retro Van Planter",
+      badge: "Explorer",
+      description:
+        "Bold stature and a striking silhouette riding inside a classic van ready for your favorite shelf.",
+    },
   },
   {
     id: "sorpresa-corazon-rosa",
@@ -371,6 +566,13 @@ export const surpriseCombos: SurpriseCombo[] = [
     badge: "Romántico",
     description:
       "Destellos rosados y hojas menudas que coronan la silueta de corazón, el detalle perfecto para regalar amor.",
+    en: {
+      name: "Callisia Botanical Love",
+      tagline: "Callisia Pink in Heart Planter",
+      badge: "Romantic",
+      description:
+        "Pink sparkles and delicate tiny leaves crowning a heart silhouette — a heartfelt gift.",
+    },
   },
   {
     id: "sorpresa-jardin-concha",
@@ -382,6 +584,13 @@ export const surpriseCombos: SurpriseCombo[] = [
     badge: "Playa & Sol",
     description:
       "La roseta de echeveria parece una perla vegetal anidada en el cuenco protector de la caracola marina.",
+    en: {
+      name: "Seashell Rosette Garden",
+      tagline: "Echeveria Serena in Organic Shell Planter",
+      badge: "Beach & Sun",
+      description:
+        "The Echeveria rosette rests like a living pearl inside the protective conch shell bowl.",
+    },
   },
   {
     id: "sorpresa-tarde-de-te",
@@ -393,6 +602,13 @@ export const surpriseCombos: SurpriseCombo[] = [
     badge: "Edición Especial",
     description:
       "Flores alegres que brotan del interior de la regadera artesanal, evocando sobremesas acogedoras y cálidas.",
+    en: {
+      name: "Botanical Afternoon Tea",
+      tagline: "Flor de las 11 (Moss Rose) in Medium Watering Can Planter",
+      badge: "Special Edition",
+      description:
+        "Bright blooms rising from the handmade watering can, evoking warm, cozy afternoons.",
+    },
   },
 ];
 
@@ -945,12 +1161,29 @@ export function calculateComboComposition(
 export function buildTwoPieceComboName(
   planter: Product,
   primaryPlant: Plant,
-  secondaryPlant: Plant | null
+  secondaryPlant: Plant | null,
+  lang: Locale = "es"
 ): string {
-  if (secondaryPlant) {
-    return `${planter.name} con ${primaryPlant.name} (mediana) y ${secondaryPlant.name} (pequeña)`;
+  const planterName = lang === "en" && planter.en ? planter.en.name : planter.name;
+  const primaryName =
+    lang === "en" && primaryPlant.en?.name ? primaryPlant.en.name : primaryPlant.name;
+  const secondaryName = secondaryPlant
+    ? lang === "en" && secondaryPlant.en?.name
+      ? secondaryPlant.en.name
+      : secondaryPlant.name
+    : null;
+
+  if (lang === "en") {
+    if (secondaryName) {
+      return `${planterName} with ${primaryName} (medium) and ${secondaryName} (small)`;
+    }
+    return `${planterName} with ${primaryName} (medium)`;
   }
-  return `${planter.name} con ${primaryPlant.name} (mediana)`;
+
+  if (secondaryName) {
+    return `${planterName} con ${primaryName} (mediana) y ${secondaryName} (pequeña)`;
+  }
+  return `${planterName} con ${primaryName} (mediana)`;
 }
 
 export function createComboCartProduct(
@@ -958,7 +1191,8 @@ export function createComboCartProduct(
   planter: Product,
   customName?: string,
   customPrice?: number,
-  secondaryPlant?: Plant | null
+  secondaryPlant?: Plant | null,
+  surpriseComboId?: string
 ): Product {
   const isTwoPiece = isTwoPiecePlanter(planter);
   const resolvedSecondary = isTwoPiece ? (secondaryPlant ?? null) : null;
@@ -978,7 +1212,7 @@ export function createComboCartProduct(
   const resolvedName =
     customName ||
     (isTwoPiece
-      ? buildTwoPieceComboName(planter, plant, resolvedSecondary)
+      ? buildTwoPieceComboName(planter, plant, resolvedSecondary, "es")
       : planter.name === "Maceta Regadera Mediana" || planter.slug === "maceta-tetera"
       ? planter.name
       : `Combo: ${plant.name} + ${planter.name}`);
@@ -1000,6 +1234,9 @@ export function createComboCartProduct(
     pieceCount: planter.pieceCount,
     comboMeta: {
       pieceCount: planter.pieceCount ?? 1,
+      planterId: planter.id,
+      planterSlug: planter.slug,
+      surpriseComboId,
       planterPrice: planter.price,
       primaryPlant: {
         id: plant.id,

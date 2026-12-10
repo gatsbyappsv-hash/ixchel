@@ -4,17 +4,18 @@ import React, { useState } from "react";
 import ManualComboBuilder from "@/components/combos/ManualComboBuilder";
 import SurpriseBoxModal from "@/components/combos/SurpriseBoxModal";
 import OrganicPattern from "@/components/ui/OrganicPattern";
+import { useI18n } from "@/i18n/I18nContext";
 import {
   Plant,
   Gift,
   PottedPlant,
-  ShieldCheck,
   Drop,
   MapPin,
   Sparkle,
 } from "@phosphor-icons/react";
 
 export default function EncuentraSuHogarPage() {
+  const { dict } = useI18n();
   const [activeTab, setActiveTab] = useState<"manual" | "surprise">("manual");
 
   return (
@@ -24,17 +25,15 @@ export default function EncuentraSuHogarPage() {
         <div className="text-center max-w-3xl mx-auto space-y-4 mb-10">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-terracotta/10 text-terracotta font-sans text-xs font-bold uppercase tracking-wider">
             <PottedPlant size={16} weight="duotone" />
-            <span>Taller Botánico Ixchel</span>
+            <span>{dict.findHome.eyebrow}</span>
           </div>
 
           <h1 className="font-sans font-black text-3xl sm:text-5xl text-tierra tracking-tight">
-            Encuentra su Hogar
+            {dict.findHome.title}
           </h1>
 
           <p className="text-base sm:text-lg text-tierra-muted font-sans max-w-2xl mx-auto leading-relaxed">
-            Cada planta merece la vasija perfecta. Combina una planta viva con una de
-            nuestras macetas artesanales hechas a mano en El Salvador, o déjate sorprender
-            por nuestras parejas botánicas favoritas.
+            {dict.findHome.subtitle}
           </p>
 
           {/* Selector de Modo (Tabs) */}
@@ -50,7 +49,7 @@ export default function EncuentraSuHogarPage() {
                 }`}
               >
                 <Plant size={18} weight={activeTab === "manual" ? "fill" : "bold"} />
-                <span>Arma tu combo</span>
+                <span>{dict.findHome.tabManual}</span>
               </button>
 
               <button
@@ -63,7 +62,7 @@ export default function EncuentraSuHogarPage() {
                 }`}
               >
                 <Gift size={18} weight={activeTab === "surprise" ? "fill" : "bold"} />
-                <span>Sorpréndeme</span>
+                <span>{dict.findHome.tabSurprise}</span>
               </button>
             </div>
           </div>
@@ -71,11 +70,7 @@ export default function EncuentraSuHogarPage() {
 
         {/* Contenido según la pestaña activa */}
         <div className="mb-16">
-          {activeTab === "manual" ? (
-            <ManualComboBuilder />
-          ) : (
-            <SurpriseBoxModal />
-          )}
+          {activeTab === "manual" ? <ManualComboBuilder /> : <SurpriseBoxModal />}
         </div>
 
         {/* Banner Informativo y Garantías de los Combos */}
@@ -90,10 +85,10 @@ export default function EncuentraSuHogarPage() {
             <div className="text-center space-y-2">
               <div className="inline-flex items-center gap-1.5 text-salvia-dark text-xs font-bold uppercase tracking-wider">
                 <Sparkle size={14} weight="fill" className="text-terracotta" />
-                <span>Compromiso de Cuidado Botánico</span>
+                <span>{dict.findHome.commitmentEyebrow}</span>
               </div>
               <h3 className="font-sans font-extrabold text-2xl text-tierra">
-                ¿Por qué comprar tu combo en Ixchel?
+                {dict.findHome.whyBuyTitle}
               </h3>
             </div>
 
@@ -103,10 +98,10 @@ export default function EncuentraSuHogarPage() {
                   <Drop size={22} weight="duotone" />
                 </div>
                 <h4 className="font-sans font-bold text-base text-tierra">
-                  Drenaje Real Funcional
+                  {dict.findHome.card1Title}
                 </h4>
                 <p className="text-xs text-tierra-muted leading-relaxed">
-                  Todas las macetas moldeadas en nuestro taller cuentan con perforación de drenaje calibrada para evitar pudrición de raíz.
+                  {dict.findHome.card1Desc}
                 </p>
               </div>
 
@@ -115,10 +110,10 @@ export default function EncuentraSuHogarPage() {
                   <Plant size={22} weight="duotone" />
                 </div>
                 <h4 className="font-sans font-bold text-base text-tierra">
-                  Plantas Sanas y Aclimatadas
+                  {dict.findHome.card2Title}
                 </h4>
                 <p className="text-xs text-tierra-muted leading-relaxed">
-                  Seleccionamos suculentas y plantas de interior bien enraizadas, listas para prosperar en la iluminación de tu casa u oficina.
+                  {dict.findHome.card2Desc}
                 </p>
               </div>
 
@@ -127,10 +122,10 @@ export default function EncuentraSuHogarPage() {
                   <MapPin size={22} weight="duotone" />
                 </div>
                 <h4 className="font-sans font-bold text-base text-tierra">
-                  Puntos de Entrega Seguros
+                  {dict.findHome.card3Title}
                 </h4>
                 <p className="text-xs text-tierra-muted leading-relaxed">
-                  Para cuidar al 100% la integridad de la planta viva, coordinamos entregas presenciales en puntos céntricos seguros de El Salvador.
+                  {dict.findHome.card3Desc}
                 </p>
               </div>
             </div>

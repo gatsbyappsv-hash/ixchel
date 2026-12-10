@@ -40,6 +40,7 @@ interface ComboStagePreviewProps {
   secondaryIsSameAsPrimary?: boolean;
   selectedColor: string;
   compact?: boolean;
+  previewAltOverride?: string;
 }
 
 function polygonToCss(points: [number, number][]): string {
@@ -55,6 +56,7 @@ export default function ComboStagePreview({
   secondaryIsSameAsPrimary = false,
   selectedColor,
   compact = false,
+  previewAltOverride,
 }: ComboStagePreviewProps) {
   const isTwoPiece = isTwoPiecePlanter(planter);
   const effectiveSecondary = isTwoPiece ? secondaryPlant : null;
@@ -68,13 +70,15 @@ export default function ComboStagePreview({
     isTwoPiece ? (effectiveSecondary ? effectiveSecondary.id : null) : undefined
   );
 
-  // Parte A9: alt dinámico descriptivo
+  // Parte A9: alt dinámico descriptivo (opcionalmente traducido vía prop aditiva)
   const plantSummaryText = isTwoPiece
     ? effectiveSecondary
       ? `${primaryPlant.name} y ${effectiveSecondary.name}`
       : `${primaryPlant.name} (solo cesta mediana)`
     : primaryPlant.name;
-  const previewAlt = `Vista previa: ${plantSummaryText} en ${planter.name}, color ${colorLabel}`;
+  const previewAlt =
+    previewAltOverride ||
+    `Vista previa: ${plantSummaryText} en ${planter.name}, color ${colorLabel}`;
 
   const planterImgSrc = getPlanterCompositionImage(planter, selectedColor);
   const hasTransparentPlanter = Boolean(

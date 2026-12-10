@@ -28,10 +28,34 @@ export interface ComboPlantLine {
 
 export interface ComboCartMetadata {
   pieceCount: number;
+  planterId?: string;
+  planterSlug?: string;
+  surpriseComboId?: string;
   planterPrice: number;
   primaryPlant: ComboPlantLine;
   secondaryPlant: ComboPlantLine | null;
   secondPlantCharged: boolean;
+}
+
+export interface ProductEnFields {
+  name: string;
+  subtitle: string;
+  shortDescription: string;
+  description: string;
+  finishLabel: string;
+  sizeLabel: string;
+  drainage: string;
+  badge?: string;
+  promotionBadge?: string;
+  promotionNote?: string;
+  craftProcess: string;
+  dimensions?: {
+    formatted: string;
+    formattedSummary?: string;
+    approximateNote?: string;
+    disclaimer?: string;
+  };
+  plantCare: PlantCare;
 }
 
 export interface Product {
@@ -66,6 +90,7 @@ export interface Product {
   promotionNote?: string;
   craftProcess: string;
   plantCare: PlantCare;
+  en?: ProductEnFields;
 }
 
 export function getDiscountPercentage(product: Product): number | null {
@@ -116,6 +141,31 @@ export const products: Product[] = [
       substrate: "Sustrato mineral con piedra pómez fina.",
       careTip: "Ideal para iluminar pequeños escritorios o estantes luminosos.",
     },
+    en: {
+      name: "Retro Car Planter",
+      subtitle: "Classic vintage car themed design for mini succulents",
+      shortDescription:
+        "Handmade piece inspired by classic vintage cars, sized just right for mini cacti and succulents.",
+      description:
+        "Crafted with care in our family studio. Its detailed silhouette recalls classic collector cars, turning any shelf or plant corner into a nostalgic, charming spot.",
+      finishLabel: "Color Edition",
+      sizeLabel: "Small (10.5 x 4.9 cm)",
+      drainage: "Calibrated bottom hole for free water drainage.",
+      badge: "Retro Design",
+      craftProcess:
+        "Detailed body molding, drainage hole drilling, and patient sun-curing in La Libertad.",
+      dimensions: {
+        formatted: "10.5 x 4.9 cm",
+        formattedSummary: "10.5 x 4.9 cm",
+      },
+      plantCare: {
+        recommendedSpecies: "Echeveria Serena, Echeveria Lilac Mist, or mini succulents",
+        light: "Gentle direct sun or bright filtered light.",
+        watering: "Spaced watering with a mister or dropper every 10 to 14 days.",
+        substrate: "Mineral mix with fine pumice stone.",
+        careTip: "Ideal for brightening small desks or sunlit shelves.",
+      },
+    },
   },
 
   // 2. Combo Cestas Trenzadas (Mediana + Pequeña)
@@ -163,6 +213,32 @@ export const products: Product[] = [
       substrate: "Mezcla porosa rica en nutrientes.",
       careTip: "Ubícalas juntas para crear un juego dinámico de alturas en tu mesa o repisa.",
     },
+    en: {
+      name: "Woven Baskets Combo (Medium + Small)",
+      subtitle: "Set of two nesting planters with braided cord texture",
+      shortDescription:
+        "Harmonious duo of handmade bowls with a rustic woven finish, made to shine as a pair.",
+      description:
+        "Made in our family workshop in La Libertad. Their woven texture brings handmade warmth and a pleasant tactile surface. Includes two complementary sizes for balanced botanical arrangements.",
+      finishLabel: "Natural Textured Finish",
+      sizeLabel: "Combo Set (2 pieces)",
+      drainage: "Both pieces include a centered bottom drainage hole.",
+      badge: "Duo Set",
+      craftProcess:
+        "Molded in pairs, hand-demolded to preserve the woven pattern, and sun-cured.",
+      dimensions: {
+        formatted: "Medium: 8.8 x 5.6 cm · Small: 6.3 x 3.7 cm",
+        formattedSummary: "2-piece set (~8.8 / 6.3 cm)",
+        approximateNote: "Approximate measurements based on mold dimensions.",
+      },
+      plantCare: {
+        recommendedSpecies: "Echeveria Serena in the small one, Callisia Pink in the medium one",
+        light: "Bright filtered light.",
+        watering: "Water thoroughly and let excess drain every 8 to 10 days.",
+        substrate: "Porous, nutrient-rich potting mix.",
+        careTip: "Place them together to create a lively play of heights on your table or shelf.",
+      },
+    },
   },
 
   // 3. Maceta Vasija Curva (Redonda Lisa, Set 2 piezas)
@@ -207,6 +283,32 @@ export const products: Product[] = [
       watering: "Riego moderado 1 vez por semana según clima.",
       substrate: "Sustrato suelto enriquecido con perlita.",
       careTip: "Excelente para colocar en esquinas de escritorios o recibidores acogedores.",
+    },
+    en: {
+      name: "Curved Vessel Planter",
+      subtitle: "Smooth bowl-style vessel with a gentle wavy rim",
+      shortDescription:
+        "Rounded form with a soft ruffled rim, designed to highlight rosettes or trailing plants.",
+      description:
+        "Inspired by the traditional clay vessels of our land. Its rounded profile offers a generous, stable root chamber, while the wavy upper rim softly frames any foliage.",
+      finishLabel: "Natural Finish",
+      sizeLabel: "",
+      drainage: "Centered bottom hole to prevent waterlogging.",
+      badge: "2-Vessel Set",
+      craftProcess:
+        "Careful pouring, hand-smoothing of the wavy upper rim, and curing under the La Libertad sun.",
+      dimensions: {
+        formatted: "Mold L: 9.6 x 6.3 cm · Mold S: 8.4 x 5.6 cm",
+        formattedSummary: "~9.6 / 8.4 cm",
+        approximateNote: "Measurements based on mold (L: 9.6 x 6.3 cm / S: 8.4 x 5.6 cm).",
+      },
+      plantCare: {
+        recommendedSpecies: "Callisia Pink, Echeveria Lilac Mist, or Flor de las 11 (Moss Rose)",
+        light: "Abundant indirect light.",
+        watering: "Moderate watering once a week depending on the weather.",
+        substrate: "Loose potting mix enriched with perlite.",
+        careTip: "Great for desk corners or cozy entryways.",
+      },
     },
   },
 
@@ -260,6 +362,35 @@ export const products: Product[] = [
       substrate: "Sustrato liviano de alta aireación.",
       careTip: "Cuelga cerca de una ventana donde las guías puedan descender con libertad.",
     },
+    en: {
+      name: "Hanging Clay-Style Vessel Planter",
+      subtitle: "Rounded vessel with side eyelets for hanging with cord",
+      shortDescription:
+        "Traditional hanging design with a rounded silhouette, ideal for trailing vines and cascades of green.",
+      description:
+        "A tribute to ancestral pottery made for hanging spaces. Its side eyelets let you suspend it with jute twine or natural cotton cord, making the most of vertical space at home.",
+      finishLabel: "Natural Finish / Clay Texture",
+      sizeLabel: "Hanging (~8.3 x 6.8 cm)",
+      drainage: "Functional bottom hole with active drainage.",
+      badge: "Ready to Hang",
+      promotionBadge: "Free succulent included",
+      promotionNote:
+        "Special promotion: includes a complimentary live succulent at this same regular price.",
+      craftProcess:
+        "Molded with reinforced hanging points and a bottom drainage hole.",
+      dimensions: {
+        formatted: "8.3 x 6.8 cm",
+        formattedSummary: "~8.3 x 6.8 cm",
+        approximateNote: "Approximate measurement based on mold (8.3 x 6.8 cm).",
+      },
+      plantCare: {
+        recommendedSpecies: "Callisia Pink or Flor de las 11 (Moss Rose)",
+        light: "Bright filtered light without harsh direct sun.",
+        watering: "Controlled watering with a dropper to prevent excessive dripping.",
+        substrate: "Lightweight, well-aerated mix.",
+        careTip: "Hang near a window where trailing stems can cascade freely.",
+      },
+    },
   },
 
   // 5. Maceta Carrito Van Retro
@@ -311,6 +442,34 @@ export const products: Product[] = [
       substrate: "Sustrato mineral con piedra pómez fina.",
       careTip: "Siembra 2 variedades contrastantes para un efecto camper florido.",
     },
+    en: {
+      name: "Retro Van Planter",
+      subtitle: "Classic camper van with molded body details",
+      shortDescription:
+        "Classic van-shaped planter, roomy and ideal for creating a tiny rolling succulent garden.",
+      description:
+        "For free spirits and vintage lovers. Its wide top opening lets you plant multiple succulents together, evoking a camper packed with life and adventure.",
+      finishLabel: "Color Edition",
+      sizeLabel: "Small (9.9 x 5.6 cm)",
+      drainage: "Functional base drainage to protect roots.",
+      badge: "Camper Edition",
+      promotionBadge: "Free succulent included",
+      promotionNote:
+        "Special promotion: includes a complimentary live succulent at this same regular price.",
+      craftProcess:
+        "Detailed body casting, bottom drainage hole, and sun-curing in La Libertad.",
+      dimensions: {
+        formatted: "9.9 x 5.6 cm",
+        formattedSummary: "9.9 x 5.6 cm",
+      },
+      plantCare: {
+        recommendedSpecies: "Crassula ovata mini, Kalanchoe, or Graptopetalum",
+        light: "Abundant indirect light.",
+        watering: "Water every 10 days, allowing the soil to dry completely.",
+        substrate: "Mineral mix with fine pumice stone.",
+        careTip: "Plant two contrasting varieties for a colorful camper look.",
+      },
+    },
   },
 
   // 6. Florero Pata de Gato
@@ -354,6 +513,31 @@ export const products: Product[] = [
       watering: "Si se usa como florero con agua, cambiarla periódicamente.",
       substrate: "Apto para agua con esquejes, arena decorativa o ramas secas.",
       careTip: "Lavar con agua y secar con paño suave para conservar el tono puro del cemento.",
+    },
+    en: {
+      name: "Cat Paw Vase",
+      subtitle: "Tall silhouette with raised cat paw pad relief",
+      shortDescription:
+        "Handmade cement vase with cat paw relief, ideal for adding a natural, playful touch to any space.",
+      description:
+        "Handmade cement vase with an artisan finish, ideal for adding a minimalist, natural touch to any space. Its rustic texture and solid weight make it great for both indoors and outdoors. Sturdy and durable, it blends easily with different decor styles.",
+      finishLabel: "Handmade Cement Finish",
+      sizeLabel: "Piece (~6.2 x 8.9 cm)",
+      drainage: "Watertight vase for cuttings or dried flowers (no drainage hole).",
+      badge: "Feline Edition",
+      craftProcess:
+        "Cast in high-strength white cement, hand-finished paw details, and patient sun-curing in La Libertad.",
+      dimensions: {
+        formatted: "6.2 x 8.9 cm",
+        formattedSummary: "~6.2 x 8.9 cm",
+      },
+      plantCare: {
+        recommendedSpecies: "Great for water cuttings or dried flowers",
+        light: "Diffused or direct natural light.",
+        watering: "If used as a water vase, refresh the water regularly.",
+        substrate: "Suitable for water cuttings, decorative sand, or dried stems.",
+        careTip: "Rinse with water and dry with a soft cloth to preserve the clean cement tone.",
+      },
     },
   },
 
@@ -400,6 +584,32 @@ export const products: Product[] = [
       substrate: "Sustrato mineral con piedra pómez fina.",
       careTip: "Ideal para iluminar pequeños espacios de trabajo.",
     },
+    en: {
+      name: "Small Woven Basket",
+      subtitle: "Individual bowl with woven relief for desks",
+      shortDescription:
+        "Small woven basket planter, ideal for starter succulents or handmade favors.",
+      description:
+        "A compact piece crafted with a rustic raised weave pattern. Its cozy size is just right for a single rosette on desks, windowsills, and nightstands.",
+      finishLabel: "Natural Textured Finish",
+      sizeLabel: "Mini (~6.5 x 3.0 cm)",
+      drainage: "Calibrated center hole in the base.",
+      badge: "Miniature",
+      craftProcess:
+        "Detailed woven-texture molding and sun-curing in La Libertad.",
+      dimensions: {
+        formatted: "6.5 x 3.0 cm",
+        formattedSummary: "~6.5 x 3.0 cm",
+        approximateNote: "Approximate measurement based on mold (6.5 x 3.0 cm).",
+      },
+      plantCare: {
+        recommendedSpecies: "Echeveria Serena or Echeveria Lilac Mist",
+        light: "Bright indirect light.",
+        watering: "Measured watering with a dropper every 10 days.",
+        substrate: "Mineral mix with fine pumice stone.",
+        careTip: "Ideal for brightening small workspaces.",
+      },
+    },
   },
 
   // 8. Cesta Mediana Trenzada
@@ -443,6 +653,31 @@ export const products: Product[] = [
       watering: "Riego moderado cuando el sustrato esté seco.",
       substrate: "Mezcla porosa rica en nutrientes.",
       careTip: "Su boca ancha permite plantar dos variedades complementarias.",
+    },
+    en: {
+      name: "Medium Woven Basket",
+      subtitle: "Wide-mouth bowl with deep braided relief",
+      shortDescription:
+        "Higher-capacity basket planter, great for medium succulents or mini plant groupings.",
+      description:
+        "Generously and steadily proportioned. Its braided rim and woven sides offer sturdiness and a warm handmade feel for your favorite green corner.",
+      finishLabel: "Natural Textured Finish",
+      sizeLabel: "Bowl (8.8 x 5.6 cm)",
+      drainage: "Centered bottom drainage hole.",
+      badge: "Rustic Texture",
+      craftProcess:
+        "High-definition texturing, carefully opened drainage hole, and sun-curing.",
+      dimensions: {
+        formatted: "8.8 x 5.6 cm",
+        formattedSummary: "8.8 x 5.6 cm",
+      },
+      plantCare: {
+        recommendedSpecies: "Echeveria Ives Fred Monstruosa or Callisia Pink",
+        light: "Bright natural light.",
+        watering: "Moderate watering when the soil feels dry.",
+        substrate: "Porous, nutrient-rich potting mix.",
+        careTip: "Its wide opening lets you pair two complementary varieties.",
+      },
     },
   },
 
@@ -495,6 +730,34 @@ export const products: Product[] = [
       substrate: "Mezcla con perlita y tierra de hojas.",
       careTip: "Colócala junto a una pequeña planta trepadora para completar el efecto de cuento.",
     },
+    en: {
+      name: "Enchanted Mushroom House Planter",
+      subtitle: "Fairytale house with mushroom roof, door, and arched window",
+      shortDescription:
+        "Whimsical mushroom-roof design with hand-sculpted details, made for dreamy mini gardens.",
+      description:
+        "Our most magical piece. Its mushroom roof adorned with subtle hearts tops a tiny cottage with an arched window and fairytale door. The upper opening holds a succulent or mini fern like a living canopy.",
+      finishLabel: "Natural / Color Finish",
+      sizeLabel: "Small (8.6 x 7.6 cm)",
+      drainage: "Calibrated drainage hole in the base.",
+      badge: "Studio Favorite",
+      promotionBadge: "Free succulent included",
+      promotionNote:
+        "Special promotion: includes a complimentary live succulent at this same regular price.",
+      craftProcess:
+        "Molded with care in our family workshop and cured under the La Libertad sun.",
+      dimensions: {
+        formatted: "8.6 x 7.6 cm",
+        formattedSummary: "8.6 x 7.6 cm",
+      },
+      plantCare: {
+        recommendedSpecies: "Flor de las 11 (Moss Rose) or Echeveria Lilac Mist",
+        light: "Bright indirect light.",
+        watering: "Water every 8 to 12 days, letting the soil dry between waterings.",
+        substrate: "Potting mix with perlite and leaf mold.",
+        careTip: "Place it beside a small trailing plant to complete the storybook look.",
+      },
+    },
   },
 
   // 10. Maceta Concha Orgánica
@@ -540,6 +803,32 @@ export const products: Product[] = [
       substrate: "Sustrato suelto con arena gruesa y piedra pómez.",
       careTip: "Su apertura horizontal permite admirar las rosetas desde arriba.",
     },
+    en: {
+      name: "Organic Shell Planter",
+      subtitle: "Stylized seashell form with wavy opening and spiral texture",
+      shortDescription:
+        "Sculptural conch-shaped planter, ideal for trailing plants, succulents, or delicate foliage.",
+      description:
+        "Inspired by the seashells of the Salvadoran coast. Its cradling silhouette creates a protective bowl for shallow-rooted plants, blending organic beauty with function.",
+      finishLabel: "Color Edition",
+      sizeLabel: "Organic (~12.5 x 3.5 cm)",
+      drainage: "Bottom hole for proper watering drainage.",
+      badge: "Coastal Edition",
+      craftProcess:
+        "Shaped together as a couple, fully sun-cured, and hand-smoothed along the edges.",
+      dimensions: {
+        formatted: "12.5 x 3.5 cm · Depth: 6.1 cm",
+        formattedSummary: "~12.5 x 3.5 cm",
+        approximateNote: "Approximate measurement based on mold (12.5 x 6.1 x 3.5 cm).",
+      },
+      plantCare: {
+        recommendedSpecies: "Echeveria Lilac Mist or Callisia Pink",
+        light: "Abundant indirect sunlight.",
+        watering: "Spaced watering directed straight onto the soil.",
+        substrate: "Loose mix with coarse sand and pumice stone.",
+        careTip: "Its wide horizontal opening showcases rosettes beautifully from above.",
+      },
+    },
   },
 
   // 11. Maceta Corazón (Restaurada)
@@ -584,6 +873,31 @@ export const products: Product[] = [
       substrate: "Sustrato mineral poroso.",
       careTip: "Combínala con una planta colgante como Callisia Pink para resaltar su silueta de corazón.",
     },
+    en: {
+      name: "Heart Planter",
+      subtitle: "Heart silhouette with handmade braided relief",
+      shortDescription:
+        "Heart-shaped planter with a braided cord rim, made for heartfelt gifts and botanical pairings.",
+      description:
+        "Handmade piece molded with care in our family studio. Its heart silhouette and braided relief form a warm, romantic bowl for your favorite plants.",
+      finishLabel: "Color Edition",
+      sizeLabel: "Small (6.5 x 3.0 cm)",
+      drainage: "Bottom hole for functional drainage.",
+      badge: "Heartfelt Collection",
+      craftProcess:
+        "Molded in a heart silhouette, braided cord texturing, and cured under the La Libertad sun.",
+      dimensions: {
+        formatted: "6.5 x 3.0 cm · Base: 7.5 cm",
+        formattedSummary: "6.5 x 3.0 cm (base 7.5 cm)",
+      },
+      plantCare: {
+        recommendedSpecies: "Callisia Pink or Echeveria Serena",
+        light: "Bright indirect light.",
+        watering: "Moderate watering when the soil feels dry.",
+        substrate: "Porous mineral potting mix.",
+        careTip: "Pair it with a trailing plant like Callisia Pink to highlight its heart shape.",
+      },
+    },
   },
 
   // 12. Maceta Regadera Mediana (Nueva incorporación)
@@ -627,6 +941,31 @@ export const products: Product[] = [
       watering: "Regar directo a la tierra evitando encharcar.",
       substrate: "Mezcla aireada con perlita.",
       careTip: "Planta una variedad con caída hacia el frente opuesto al asa para equilibrar su silueta.",
+    },
+    en: {
+      name: "Medium Watering Can Planter",
+      subtitle: "Watering can themed design with raised front heart",
+      shortDescription:
+        "Charming watering-can planter with handle, spout, and raised front heart celebrating home gardening.",
+      description:
+        "Our newest themed piece inspired by home plant care. Its curved handle, spout, and embossed heart give it a cozy cottage charm that brightens any window or patio.",
+      finishLabel: "Color Edition",
+      sizeLabel: "Small (11.3 x 8.5 cm)",
+      drainage: "Drainage hole in the base.",
+      badge: "New in Studio",
+      craftProcess:
+        "Molded with detailed handle and spout, embossed front heart, and sun-cured in La Libertad.",
+      dimensions: {
+        formatted: "11.3 x 8.5 cm · Handle: 6.9 cm",
+        formattedSummary: "11.3 x 8.5 cm (handle 6.9 cm)",
+      },
+      plantCare: {
+        recommendedSpecies: "Echeveria Serena or Flor de las 11 (Moss Rose)",
+        light: "Diffused natural light.",
+        watering: "Water directly into the soil without overwatering.",
+        substrate: "Airy potting mix with perlite.",
+        careTip: "Plant a trailing variety facing opposite the handle to balance its silhouette.",
+      },
     },
   },
 ];

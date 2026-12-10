@@ -3,11 +3,14 @@
 import React, { useState, useMemo, useRef, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { products } from "@/data/products";
+import { formatColorLabel } from "@/data/combos";
 import ProductCard from "@/components/product/ProductCard";
 import OrganicPattern from "@/components/ui/OrganicPattern";
+import { useI18n } from "@/i18n/I18nContext";
 import { Funnel, Sparkle, CaretDown, Gift } from "@phosphor-icons/react";
 
 function CatalogContent() {
+  const { lang, dict } = useI18n();
   const searchParams = useSearchParams();
   const initialCategory = searchParams.get("tamano") || searchParams.get("filtro") || "todas";
   const initialFinish = searchParams.get("acabado") || "todos";
@@ -36,7 +39,6 @@ function CatalogContent() {
 
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Cerrar desplegable al hacer clic afuera o con Escape
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
@@ -57,27 +59,26 @@ function CatalogContent() {
   }, []);
 
   const sizes = [
-    { key: "todas", label: "Todas" },
-    { key: "pequena", label: "Pequeñas" },
-    { key: "mediana", label: "Medianas" },
-    { key: "grande", label: "Grandes" },
-    { key: "colgante", label: "Colgantes" },
+    { key: "todas", label: dict.catalog.sizeAll },
+    { key: "pequena", label: dict.catalog.sizeSmall },
+    { key: "mediana", label: dict.catalog.sizeMedium },
+    { key: "grande", label: dict.catalog.sizeLarge },
+    { key: "colgante", label: dict.catalog.sizeHanging },
   ];
 
   const isAllColorsSelected =
     selectedColors.length === 0 || selectedColors.includes("Todos");
   const activeIndividualColors = selectedColors.filter((c) => c !== "Todos");
 
-  // Texto dinámico del botón principal según especificación:
-  // - Si no hay nada seleccionado o está "Todos": mostrar Ediciones de Color: Todos
-  // - Si hay un color seleccionado: mostrar Ediciones de Color: Rojo
-  // - Si hay más de un color seleccionado: mostrar Ediciones de Color: Rojo, Café
   const colorButtonLabel = useMemo(() => {
     if (isAllColorsSelected || activeIndividualColors.length === 0) {
-      return "Ediciones de Color: Todos";
+      return `${dict.catalog.colorEditionsPrefix} ${dict.catalog.colorAll}`;
     }
-    return `Ediciones de Color: ${activeIndividualColors.join(", ")}`;
-  }, [isAllColorsSelected, activeIndividualColors]);
+    const labels = activeIndividualColors.map((c) =>
+      lang === "en" ? formatColorLabel(c, "en") : c
+    );
+    return `${dict.catalog.colorEditionsPrefix} ${labels.join(", ")}`;
+  }, [isAllColorsSelected, activeIndividualColors, dict, lang]);
 
   const handleToggleColor = (color: string) => {
     if (color === "Todos") {
@@ -85,7 +86,6 @@ function CatalogContent() {
       return;
     }
 
-    // Si el usuario marca un color individual, "Todos" se desmarca automáticamente
     const currentWithoutAll = selectedColors.filter((c) => c !== "Todos");
     let next: string[];
 
@@ -95,7 +95,6 @@ function CatalogContent() {
       next = [...currentWithoutAll, color];
     }
 
-    // Si deselecciona todo, vuelve automáticamente a "Todos"
     if (next.length === 0) {
       setSelectedColors(["Todos"]);
     } else {
@@ -108,7 +107,7 @@ function CatalogContent() {
   };
 
   const filteredProducts = useMemo(() => {
-    let result = products.filter((p) => {
+    const result = products.filter((p) => {
       const matchSize =
         selectedSize === "todas" ? true : p.sizeCategory === selectedSize;
       const matchFinish =
@@ -122,7 +121,6 @@ function CatalogContent() {
       return matchSize && matchFinish && matchColors && matchPromotion;
     });
 
-    // Destacados primero por defecto
     return [...result].sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
   }, [selectedSize, selectedFinish, isAllColorsSelected, activeIndividualColors, onlyPromotion]);
 
@@ -147,21 +145,20 @@ function CatalogContent() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-3">
           <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-salvia-dark uppercase tracking-wider">
             <Sparkle size={14} weight="fill" className="text-luna" />
-            <span>Colección artesanal</span>
+            <span>{dict.catalog.eyebrow}</span>
           </div>
           <h1 className="font-sans font-extrabold text-4xl sm:text-5xl text-tierra">
-            Catálogo de Macetas
+            {dict.catalog.title}
           </h1>
           <p className="text-sm sm:text-base text-tierra-muted max-w-2xl leading-relaxed">
-            Macetas artesanales con orificio de drenaje funcional, pensadas para cuidar las raíces de tus plantas.
+            {dict.catalog.subtitle}
           </p>
         </div>
       </section>
 
-      {/* Barra de Filtros — En una sola línea horizontal suelta y espaciosa */}
+      {/* Barra de Filtros */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
         <div className="bg-blanco-artesanal/95 px-4 sm:px-6 py-3.5 rounded-2xl border border-crema-dark/70 shadow-2xs flex flex-wrap items-center justify-between gap-3">
-          {/* Grupo de Filtros en una sola línea continua */}
           <div className="flex flex-wrap items-center gap-2">
             {/* Tamaños */}
             {sizes.map((s) => (
@@ -182,14 +179,16 @@ function CatalogContent() {
 
             {/* Acabado Natural */}
             <button
-              onClick={() => setSelectedFinish(selectedFinish === "natural" ? "todos" : "natural")}
+              onClick={() =>
+                setSelectedFinish(selectedFinish === "natural" ? "todos" : "natural")
+              }
               className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer select-none active:scale-95 ${
                 selectedFinish === "natural"
                   ? "bg-salvia text-white shadow-2xs"
                   : "bg-crema-tint text-tierra-muted hover:bg-crema-dark/70"
               }`}
             >
-              Acabado Natural
+              {dict.catalog.naturalFinish}
             </button>
 
             {/* Desplegable Ediciones de Color */}
@@ -215,7 +214,6 @@ function CatalogContent() {
                 />
               </button>
 
-              {/* Menú Desplegable con Casillas de Verificación (Checkboxes) */}
               {isColorDropdownOpen && (
                 <div
                   className="absolute top-full left-0 mt-2 w-64 bg-blanco-artesanal border border-crema-dark/80 rounded-2xl shadow-lg p-2.5 z-30 space-y-1 animate-in fade-in-50 zoom-in-95 duration-150"
@@ -223,12 +221,11 @@ function CatalogContent() {
                 >
                   <div className="px-2 py-1 border-b border-crema-dark/40 mb-1">
                     <span className="text-[11px] font-bold text-tierra uppercase tracking-wider block">
-                      Seleccionar Colores
+                      {dict.catalog.selectColorsHeading}
                     </span>
                   </div>
 
                   <div className="space-y-0.5">
-                    {/* 1. Todos */}
                     <label
                       className={`flex items-center justify-between px-2.5 py-1.5 rounded-xl cursor-pointer select-none transition-colors ${
                         isAllColorsSelected
@@ -244,15 +241,14 @@ function CatalogContent() {
                           className="w-4 h-4 rounded border-crema-dark text-salvia focus:ring-salvia accent-salvia cursor-pointer"
                         />
                         <span className="text-xs font-bold text-tierra">
-                          Todos
+                          {dict.catalog.colorAll}
                         </span>
                       </div>
                       <span className="text-[10px] text-tierra-light uppercase tracking-wider font-semibold">
-                        Todos
+                        {dict.catalog.colorAll}
                       </span>
                     </label>
 
-                    {/* 2. Blanco Base */}
                     <label
                       className={`flex items-center justify-between px-2.5 py-1.5 rounded-xl cursor-pointer select-none transition-colors ${
                         selectedColors.includes("Blanco Base")
@@ -268,16 +264,15 @@ function CatalogContent() {
                           className="w-4 h-4 rounded border-crema-dark text-salvia focus:ring-salvia accent-salvia cursor-pointer"
                         />
                         <span className="text-xs font-semibold text-tierra">
-                          Blanco Base
+                          {dict.catalog.colorBlancoBase}
                         </span>
                       </div>
                       <span
                         className="w-3.5 h-3.5 rounded-full bg-[#ede4d3] border border-[#cbbda8] shadow-2xs inline-block shrink-0"
-                        title="Blanco Base"
+                        title={dict.catalog.colorBlancoBase}
                       />
                     </label>
 
-                    {/* 3. Café */}
                     <label
                       className={`flex items-center justify-between px-2.5 py-1.5 rounded-xl cursor-pointer select-none transition-colors ${
                         selectedColors.includes("Café")
@@ -293,16 +288,15 @@ function CatalogContent() {
                           className="w-4 h-4 rounded border-crema-dark text-salvia focus:ring-salvia accent-salvia cursor-pointer"
                         />
                         <span className="text-xs font-semibold text-tierra">
-                          Café
+                          {dict.catalog.colorCafe}
                         </span>
                       </div>
                       <span
                         className="w-3.5 h-3.5 rounded-full bg-[#784421] shadow-2xs inline-block shrink-0"
-                        title="Café"
+                        title={dict.catalog.colorCafe}
                       />
                     </label>
 
-                    {/* 4. Rojo */}
                     <label
                       className={`flex items-center justify-between px-2.5 py-1.5 rounded-xl cursor-pointer select-none transition-colors ${
                         selectedColors.includes("Rojo")
@@ -318,29 +312,28 @@ function CatalogContent() {
                           className="w-4 h-4 rounded border-crema-dark text-salvia focus:ring-salvia accent-salvia cursor-pointer"
                         />
                         <span className="text-xs font-semibold text-tierra">
-                          Rojo
+                          {dict.catalog.colorRojo}
                         </span>
                       </div>
                       <span
                         className="w-3.5 h-3.5 rounded-full bg-[#a63d2f] shadow-2xs inline-block shrink-0"
-                        title="Rojo"
+                        title={dict.catalog.colorRojo}
                       />
                     </label>
                   </div>
 
-                  {/* Pie del Desplegable: Botón Limpiar */}
                   <div className="pt-2 mt-1 border-t border-crema-dark/50 flex items-center justify-between px-1">
                     <span className="text-[11px] text-tierra-light">
                       {!isAllColorsSelected && activeIndividualColors.length > 0
-                        ? `${activeIndividualColors.length} seleccionado(s)`
-                        : "Todos los colores"}
+                        ? `${activeIndividualColors.length} ${dict.catalog.selectedCountSuffix}`
+                        : dict.catalog.allColorsSummary}
                     </span>
                     <button
                       type="button"
                       onClick={handleClearColors}
                       className="text-[11px] font-bold text-terracotta hover:text-terracotta-dark hover:underline cursor-pointer"
                     >
-                      Limpiar
+                      {dict.catalog.clear}
                     </button>
                   </div>
                 </div>
@@ -349,7 +342,7 @@ function CatalogContent() {
 
             <span className="hidden sm:inline-block w-px h-5 bg-crema-dark/70 mx-1" aria-hidden="true" />
 
-            {/* Botón Filtro Promociones (Incluye Suculenta Gratis) */}
+            {/* Filtro Promociones */}
             <button
               type="button"
               onClick={() => setOnlyPromotion(!onlyPromotion)}
@@ -361,25 +354,28 @@ function CatalogContent() {
               aria-pressed={onlyPromotion}
             >
               <Gift size={13} weight={onlyPromotion ? "fill" : "bold"} />
-              <span>Promociones</span>
+              <span>{dict.catalog.promotionsFilter}</span>
               {onlyPromotion && (
                 <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
               )}
             </button>
           </div>
 
-          {/* Lado derecho: Contador y Restablecer en la misma línea */}
+          {/* Contador y Restablecer */}
           <div className="flex items-center gap-3 text-xs text-tierra-muted shrink-0 ml-auto">
             <span>
-              <strong>{filteredProducts.length}</strong> de {products.length}{" "}
-              {filteredProducts.length === 1 ? "pieza" : "piezas"}
+              <strong>{filteredProducts.length}</strong> {dict.catalog.of}{" "}
+              {products.length}{" "}
+              {filteredProducts.length === 1
+                ? dict.catalog.pieceSingular
+                : dict.catalog.piecePlural}
             </span>
             {hasActiveFilters && (
               <button
                 onClick={resetFilters}
                 className="text-terracotta hover:underline font-semibold cursor-pointer"
               >
-                Restablecer filtros
+                {dict.catalog.resetFilters}
               </button>
             )}
           </div>
@@ -398,17 +394,16 @@ function CatalogContent() {
               <Funnel size={32} />
             </div>
             <h3 className="font-sans font-bold text-xl text-tierra">
-              No encontramos macetas con esa combinación
+              {dict.catalog.emptyTitle}
             </h3>
             <p className="text-xs text-tierra-muted leading-relaxed">
-              Prueba cambiando el tamaño o el acabado para explorar el resto de
-              las piezas de nuestro estudio.
+              {dict.catalog.emptySubtitle}
             </p>
             <button
               onClick={resetFilters}
               className="px-5 py-2.5 rounded-full bg-terracotta text-white text-xs font-semibold hover:bg-terracotta-dark transition-colors cursor-pointer"
             >
-              Ver todas las piezas
+              {dict.catalog.viewAllPieces}
             </button>
           </div>
         )}
@@ -418,8 +413,15 @@ function CatalogContent() {
 }
 
 export default function CatalogPage() {
+  const { dict } = useI18n();
   return (
-    <Suspense fallback={<div className="min-h-screen bg-crema p-12 text-center text-tierra">Cargando catálogo...</div>}>
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-crema p-12 text-center text-tierra">
+          {dict.common.loadingCatalog}
+        </div>
+      }
+    >
       <CatalogContent />
     </Suspense>
   );

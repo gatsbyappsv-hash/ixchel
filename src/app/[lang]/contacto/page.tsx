@@ -4,6 +4,7 @@ import React from "react";
 import Button from "@/components/ui/Button";
 import OrganicPattern from "@/components/ui/OrganicPattern";
 import { siteConfig } from "@/config/site";
+import { useI18n } from "@/i18n/I18nContext";
 import {
   WhatsappLogo,
   InstagramLogo,
@@ -16,24 +17,7 @@ import {
 } from "@phosphor-icons/react";
 
 export default function ContactoPage() {
-  const faqs = [
-    {
-      q: "¿Cómo garantizan que las macetas no se quiebren durante el envío?",
-      a: "Empacamos cada pieza con doble cámara de viruta de madera biodegradable y cartón corrugado reforzado. Si por algún incidente en ruta tu maceta llegara dañada, te enviamos un reemplazo inmediato sin ningún costo.",
-    },
-    {
-      q: "¿Todas las macetas incluyen orificio de drenaje?",
-      a: "Sí, absolutamente todas nuestras macetas cuentan con drenaje funcional calibrado. La salud de las raíces es nuestra máxima prioridad como familia apasionada por las plantas.",
-    },
-    {
-      q: "¿Hacen pedidos personalizados o macetas a medida para eventos?",
-      a: "¡Sí! Con frecuencia elaboramos lotes para bodas, regalos corporativos y maceteros de dimensiones especiales. Escríbenos con anticipación mínima de 3 semanas por WhatsApp para coordinar tu proyecto.",
-    },
-    {
-      q: "¿Cuáles son los métodos de pago aceptados?",
-      a: "Aceptamos transferencia bancaria, depósito o pago contra entrega según tu localidad.",
-    },
-  ];
+  const { dict } = useI18n();
 
   return (
     <div className="min-h-screen bg-crema pb-24">
@@ -42,91 +26,84 @@ export default function ContactoPage() {
         <OrganicPattern tone="salvia" opacity={0.05} />
         <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center relative z-10 space-y-3">
           <span className="font-cursive text-3xl text-terracotta block">
-            Estamos a un mensaje de distancia
+            {dict.contact.eyebrow}
           </span>
           <h1 className="font-sans font-extrabold text-4xl sm:text-5xl text-tierra">
-            Contacto & Preguntas
+            {dict.contact.title}
           </h1>
           <p className="text-sm sm:text-base text-tierra-muted leading-relaxed font-sans max-w-xl mx-auto">
-            ¿Tienes dudas sobre los tamaños, cuidados de tus plantas o quieres
-            coordinar un pedido especial? Con gusto te atendemos personalmente.
+            {dict.contact.subtitle}
           </p>
         </div>
       </section>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* Columna Izquierda: Información de Contacto (Grande y Protagonista) & Preguntas Frecuentes */}
+          {/* Columna Izquierda: Información de Contacto & Preguntas Frecuentes */}
           <div className="lg:col-span-7 space-y-8">
-            {/* Bloque 1: Información de Contacto (Grande y Protagonista) */}
             <div className="p-6 sm:p-8 rounded-3xl bg-blanco-artesanal border border-crema-dark/70 shadow-xs space-y-6">
               <div className="border-b border-crema-dark/50 pb-4">
                 <h2 className="font-sans font-extrabold text-2xl sm:text-3xl text-tierra">
-                  Información de Contacto
+                  {dict.contact.infoTitle}
                 </h2>
                 <p className="text-xs sm:text-sm text-tierra-muted mt-1">
-                  Datos de nuestro taller artesanal y canales de atención directa
+                  {dict.contact.infoSubtitle}
                 </p>
               </div>
 
-              {/* Grid destacado de canales */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {/* Ubicación general */}
                 <div className="p-4 rounded-2xl bg-crema-tint/30 border border-crema-dark/50 flex items-start gap-3.5">
                   <div className="w-10 h-10 rounded-xl bg-terracotta/10 text-terracotta flex items-center justify-center shrink-0">
                     <MapPin size={22} weight="duotone" />
                   </div>
                   <div className="space-y-0.5">
                     <strong className="text-sm font-bold text-tierra block font-sans">
-                      Ubicación general:
+                      {dict.contact.locationLabel}
                     </strong>
                     <span className="text-xs sm:text-sm text-tierra-muted leading-relaxed">
-                      Estudio artesanal en La Libertad, El Salvador. Envíos protegidos a todo el país.
+                      {dict.contact.locationValue}
                     </span>
                   </div>
                 </div>
 
-                {/* Teléfonos de atención */}
                 <div className="p-4 rounded-2xl bg-crema-tint/30 border border-crema-dark/50 flex items-start gap-3.5">
                   <div className="w-10 h-10 rounded-xl bg-salvia/15 text-salvia-dark flex items-center justify-center shrink-0">
                     <Phone size={22} weight="duotone" />
                   </div>
                   <div className="space-y-0.5">
                     <strong className="text-sm font-bold text-tierra block font-sans">
-                      Teléfonos de atención:
+                      {dict.contact.phonesLabel}
                     </strong>
                     <span className="text-xs sm:text-sm text-tierra-muted block">
-                      {siteConfig.whatsapp.display} (principal)
+                      {siteConfig.whatsapp.display} {dict.contact.phonePrimaryTag}
                     </span>
                     <span className="text-xs sm:text-sm text-tierra-muted block">
-                      {siteConfig.whatsapp.altDisplay} (alternativo)
+                      {siteConfig.whatsapp.altDisplay} {dict.contact.phoneAltTag}
                     </span>
                   </div>
                 </div>
 
-                {/* Horario de atención */}
                 <div className="p-4 rounded-2xl bg-crema-tint/30 border border-crema-dark/50 flex items-start gap-3.5">
                   <div className="w-10 h-10 rounded-xl bg-salvia/15 text-salvia-dark flex items-center justify-center shrink-0">
                     <Clock size={22} weight="duotone" />
                   </div>
                   <div className="space-y-0.5">
                     <strong className="text-sm font-bold text-tierra block font-sans">
-                      Horario de atención a mensajes:
+                      {dict.contact.hoursLabel}
                     </strong>
                     <span className="text-xs sm:text-sm text-tierra-muted leading-relaxed">
-                      Lunes a Sábado: 8:00 AM – 7:00 PM
+                      {dict.contact.hoursValue}
                     </span>
                   </div>
                 </div>
 
-                {/* Correo electrónico */}
                 <div className="p-4 rounded-2xl bg-crema-tint/30 border border-crema-dark/50 flex items-start gap-3.5">
                   <div className="w-10 h-10 rounded-xl bg-terracotta/10 text-terracotta flex items-center justify-center shrink-0">
                     <EnvelopeSimple size={22} weight="duotone" />
                   </div>
                   <div className="space-y-0.5">
                     <strong className="text-sm font-bold text-tierra block font-sans">
-                      Correo electrónico:
+                      {dict.contact.emailLabel}
                     </strong>
                     <span className="text-xs sm:text-sm text-tierra-muted break-all">
                       {siteConfig.social.email}
@@ -135,10 +112,9 @@ export default function ContactoPage() {
                 </div>
               </div>
 
-              {/* Redes Sociales Síguenos */}
               <div className="pt-4 border-t border-crema-dark/40 flex flex-wrap items-center justify-between gap-3">
                 <span className="text-xs sm:text-sm font-bold text-tierra">
-                  Síguenos:
+                  {dict.contact.followUsLabel}
                 </span>
                 <div className="flex flex-wrap items-center gap-2">
                   <a
@@ -181,22 +157,20 @@ export default function ContactoPage() {
             >
               <div className="border-b border-crema-dark/50 pb-3">
                 <h2 className="font-sans font-extrabold text-2xl text-tierra">
-                  Preguntas Frecuentes
+                  {dict.contact.faqTitle}
                 </h2>
                 <p className="text-xs text-tierra-muted mt-0.5">
-                  Todo lo que necesitas saber antes y después de comprar tu maceta
+                  {dict.contact.faqSubtitle}
                 </p>
               </div>
 
               <div className="space-y-3.5">
-                {faqs.map((faq, i) => (
+                {dict.contact.faqs.map((faq, i) => (
                   <div
                     key={i}
                     className="p-4 rounded-2xl bg-crema-tint/30 border border-crema-dark/60 space-y-1.5"
                   >
-                    <h3 className="font-sans font-bold text-sm text-tierra">
-                      {faq.q}
-                    </h3>
+                    <h3 className="font-sans font-bold text-sm text-tierra">{faq.q}</h3>
                     <p className="text-xs sm:text-sm text-tierra-muted leading-relaxed font-sans">
                       {faq.a}
                     </p>
@@ -206,7 +180,7 @@ export default function ContactoPage() {
             </div>
           </div>
 
-          {/* Columna Derecha: WhatsApp Directo (Solo, sin nada debajo) */}
+          {/* Columna Derecha: WhatsApp Directo */}
           <div className="lg:col-span-5 lg:sticky lg:top-24">
             <div className="p-6 sm:p-7 rounded-3xl bg-blanco-artesanal border-2 border-[#25D366]/40 shadow-xs space-y-4">
               <div className="flex items-center gap-3">
@@ -215,24 +189,22 @@ export default function ContactoPage() {
                 </div>
                 <div>
                   <h3 className="font-sans font-bold text-lg text-tierra">
-                    WhatsApp Directo
+                    {dict.contact.whatsappDirectTitle}
                   </h3>
                   <p className="text-xs text-tierra-muted">
-                    Respuesta rápida y trato personal
+                    {dict.contact.whatsappDirectSubtitle}
                   </p>
                 </div>
               </div>
 
               <p className="text-xs text-tierra-muted leading-relaxed font-sans">
-                Escríbenos directamente para consultar stock en tiempo real,
-                enviarnos fotos de tu planta para elegir la mejor maceta o coordinar
-                pagos y entregas en El Salvador.
+                {dict.contact.whatsappDirectBody}
               </p>
 
               <div className="pt-2">
                 <Button
                   href={`https://wa.me/${siteConfig.whatsapp.number}?text=${encodeURIComponent(
-                    siteConfig.whatsapp.greeting
+                    dict.common.whatsappGreeting
                   )}`}
                   isExternal
                   variant="whatsapp"
@@ -240,12 +212,12 @@ export default function ContactoPage() {
                   fullWidth
                   leftIcon={<WhatsappLogo size={22} weight="fill" />}
                 >
-                  Abrir Chat de WhatsApp
+                  {dict.contact.openWhatsappChat}
                 </Button>
               </div>
 
               <div className="text-[11px] text-tierra-light text-center pt-1">
-                Atendido directamente por el matrimonio artesano detrás de Ixchel
+                {dict.contact.attendedByNote}
               </div>
             </div>
           </div>

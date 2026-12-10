@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { Locale, localePath } from "@/i18n/config";
 
 interface LogoProps {
   variant?: "horizontal" | "vertical" | "icon-only" | "full";
@@ -8,6 +9,10 @@ interface LogoProps {
   tone?: "normal" | "inverted";
   showTagline?: boolean;
   className?: string;
+  lang?: Locale;
+  taglineText?: string;
+  homeAriaLabel?: string;
+  brandAriaLabel?: string;
 }
 
 export default function Logo({
@@ -16,8 +21,13 @@ export default function Logo({
   tone = "normal",
   showTagline = false,
   className = "",
+  lang = "es",
+  taglineText = "macetas artesanales",
+  homeAriaLabel = "Ir a la página de inicio de Ixchel",
+  brandAriaLabel = "Ixchel - Macetas artesanales",
 }: LogoProps) {
   const isDark = tone === "inverted";
+  const homeHref = localePath(lang, "/");
 
   const dimensions = {
     sm: {
@@ -63,9 +73,9 @@ export default function Logo({
   if (variant === "icon-only") {
     return (
       <Link
-        href="/"
+        href={homeHref}
         className={`inline-flex items-center group focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta rounded-lg ${className}`}
-        aria-label="Ir a la página de inicio de Ixchel"
+        aria-label={homeAriaLabel}
       >
         <Image
           src={iconSrc}
@@ -82,13 +92,13 @@ export default function Logo({
   if (variant === "full") {
     return (
       <Link
-        href="/"
+        href={homeHref}
         className={`inline-flex flex-col items-center group focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta rounded-lg ${className}`}
-        aria-label="Ixchel - Macetas artesanales"
+        aria-label={brandAriaLabel}
       >
         <Image
           src={fullSrc}
-          alt="Ixchel logo artesanal"
+          alt="Ixchel logo"
           width={dim.fullW}
           height={dim.fullH}
           className="object-contain transition-transform duration-300 group-hover:scale-105"
@@ -100,7 +110,7 @@ export default function Logo({
               isDark ? "text-crema-tint/80" : "text-tierra-muted"
             }`}
           >
-            macetas artesanales
+            {taglineText}
           </span>
         )}
       </Link>
@@ -109,11 +119,11 @@ export default function Logo({
 
   return (
     <Link
-      href="/"
+      href={homeHref}
       className={`inline-flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-terracotta rounded-lg ${
         variant === "vertical" ? "flex-col text-center" : "flex-row"
       } ${className}`}
-      aria-label="Ixchel - Macetas artesanales"
+      aria-label={brandAriaLabel}
     >
       <div className="relative shrink-0 flex items-center justify-center">
         <Image
@@ -140,7 +150,7 @@ export default function Logo({
               isDark ? "text-crema-tint/80" : "text-tierra-muted"
             }`}
           >
-            macetas artesanales
+            {taglineText}
           </span>
         )}
       </div>

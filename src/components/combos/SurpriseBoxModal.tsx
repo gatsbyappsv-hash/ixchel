@@ -16,6 +16,12 @@ import soilBoundsData from "@/data/soilBounds.json";
 import { products, Product } from "@/data/products";
 import { useCartStore } from "@/store/cartStore";
 import { formatPrice } from "@/config/site";
+import { useI18n } from "@/i18n/I18nContext";
+import {
+  getLocalizedPlant,
+  getLocalizedProduct,
+  getLocalizedSurpriseCombo,
+} from "@/i18n/localize";
 import {
   Sparkle,
   Check,
@@ -118,6 +124,7 @@ function preloadAndDecode(urls: string[], signal: AbortSignal): Promise<void> {
 }
 
 function SurpriseBoxModalInner() {
+  const { lang, dict } = useI18n();
   // Solo tres estados de React para la máquina de animación (B1)
   const [phase, setPhase] = useState<Phase>("idle");
   const [selectedCombo, setSelectedCombo] = useState<SurpriseCombo | null>(null);
@@ -275,6 +282,21 @@ function SurpriseBoxModalInner() {
     [selectedCombo]
   );
 
+  const locCombo = useMemo(
+    () => (selectedCombo ? getLocalizedSurpriseCombo(selectedCombo, lang) : null),
+    [selectedCombo, lang]
+  );
+
+  const previewAlt = useMemo(() => {
+    if (!details) return undefined;
+    const locPlant = getLocalizedPlant(details.plant, lang);
+    const locPlanter = getLocalizedProduct(details.planter, lang);
+    const summary = details.isTwoPiece
+      ? `${locPlant.name} ${dict.comboBuilder.previewAltAnd} ${locPlant.name}`
+      : locPlant.name;
+    return `${dict.comboBuilder.previewAltPrefix} ${summary} ${dict.comboBuilder.previewAltIn} ${locPlanter.name}${dict.comboBuilder.previewAltColor} ${formatColorLabel(details.defaultColor, lang)}`;
+  }, [details, lang, dict]);
+
   const handleAddToCart = useCallback(() => {
     if (!selectedCombo || !details) return;
 
@@ -282,7 +304,9 @@ function SurpriseBoxModalInner() {
       details.plant,
       details.planter,
       selectedCombo.name,
-      selectedCombo.comboPrice
+      selectedCombo.comboPrice,
+      details.isTwoPiece ? details.plant : null,
+      selectedCombo.id
     );
 
     addItem(comboProduct, 1, details.defaultColor);
@@ -292,11 +316,11 @@ function SurpriseBoxModalInner() {
   }, [selectedCombo, details, addItem]);
 
   return (
-    <div className="space-y-8" role="region" aria-label="La Caja Sorpresa de Ixchel">
+    <div className="space-y-8" role="region" aria-label={dict.surprise.regionAria}>
       {/* Anuncio accesible solo al revelar */}
       <div className="sr-only" aria-live="polite" aria-atomic="true">
-        {phase === "revealed" && selectedCombo
-          ? `Tu sorpresa: ${selectedCombo.name}`
+        {phase === "revealed" && locCombo
+          ? `${dict.surprise.announcePrefix} ${locCombo.name}`
           : ""}
       </div>
 
@@ -673,13 +697,13 @@ function SurpriseBoxModalInner() {
       <div className="text-center max-w-xl mx-auto space-y-2">
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-terracotta/15 text-terracotta text-xs font-bold uppercase tracking-wider">
           <Gift size={15} weight="fill" />
-          <span>Dúos Botánicos Curados</span>
+          <span>{dict.surprise.eyebrow}</span>
         </span>
         <h2 className="font-sans font-extrabold text-2xl sm:text-3xl text-tierra">
-          La Caja Sorpresa de Ixchel
+          {dict.surprise.title}
         </h2>
         <p className="text-xs sm:text-sm text-tierra-muted leading-relaxed">
-          ¿Indeciso? Toca la caja de regalo para revelar una de nuestras combinaciones botánicas favoritas ya validadas y listas para lucir en tu hogar.
+          {dict.surprise.subtitle}
         </p>
       </div>
 
@@ -713,7 +737,7 @@ function SurpriseBoxModalInner() {
                       handleOpenBox();
                     }
                   }}
-                  aria-label="Abrir caja sorpresa de plantas y macetas"
+                  aria-label={dict.surprise.openBoxAria}
                   className="group relative flex flex-col items-center justify-center p-6 rounded-2xl cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2 focus-visible:ring-offset-blanco-artesanal"
                 >
                   <div className="sb-box-wrap">
@@ -774,6 +798,7 @@ function SurpriseBoxModalInner() {
                   secondaryIsSameAsPrimary={details.isTwoPiece}
                   selectedColor={details.defaultColor}
                   compact
+                  previewAltOverride={previewAlt}
                 />
               </div>
             )}
@@ -795,19 +820,19 @@ function SurpriseBoxModalInner() {
                   />
                   <span>
                     {phase === "opening"
-                      ? "¡Abriendo sorpresa...!"
-                      : "Haz clic sobre la caja para abrirla"}
+                      ? dict.surprise.openingTitle
+                      : dict.surprise.idleTitle}
                   </span>
                 </p>
                 <p className="text-[11px] text-tierra-muted">
                   {phase === "opening"
-                    ? "Eligiendo una combinación botánica especial..."
-                    : "Descubre una combinación con descuento especial"}
+                    ? dict.surprise.openingSubtitle
+                    : dict.surprise.idleSubtitle}
                 </p>
               </div>
             )}
 
-            {selectedCombo && details && (
+            {selectedCombo && locCombo && details && (
               <div
                 className={`space-y-4 w-full ${
                   phase === "revealed" ? "pointer-events-auto" : "pointer-events-none"
@@ -816,21 +841,23 @@ function SurpriseBoxModalInner() {
                 <div className="sb-stagger-1 space-y-1">
                   <div className="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-salvia/20 text-salvia-dark text-xs font-bold uppercase tracking-wider mb-1">
                     <Sparkle size={13} weight="fill" className="text-terracotta" />
-                    <span>{selectedCombo.badge}</span>
+                    <span>{locCombo.badge}</span>
                   </div>
                   <h3 className="font-sans font-extrabold text-xl text-tierra">
-                    {selectedCombo.name}
+                    {locCombo.name}
                   </h3>
                   <p className="text-xs font-medium text-salvia-dark">
-                    {selectedCombo.tagline} · {formatColorLabel(details.defaultColor)}
+                    {locCombo.tagline} · {formatColorLabel(details.defaultColor, lang)}
                   </p>
                   <p className="text-xs text-tierra-muted leading-relaxed pt-1">
-                    {selectedCombo.description}
+                    {locCombo.description}
                   </p>
                 </div>
 
                 <div className="sb-stagger-2 pt-2 border-t border-crema-dark/60 flex items-center justify-between px-2">
-                  <span className="text-xs text-tierra-muted">Precio del Combo:</span>
+                  <span className="text-xs text-tierra-muted">
+                    {dict.surprise.comboPriceLabel}
+                  </span>
                   <span className="font-sans font-extrabold text-2xl text-terracotta">
                     {formatPrice(selectedCombo.comboPrice)}
                   </span>
@@ -850,13 +877,14 @@ function SurpriseBoxModalInner() {
                     {justAdded ? (
                       <>
                         <Check size={18} weight="bold" />
-                        <span>¡Combo Agregado al Carrito!</span>
+                        <span>{dict.surprise.addedToCart}</span>
                       </>
                     ) : (
                       <>
                         <ShoppingBag size={18} weight="bold" />
                         <span>
-                          ✓ Agregar al Carrito • {formatPrice(selectedCombo.comboPrice)}
+                          {dict.surprise.addToCartPrefix}{" "}
+                          {formatPrice(selectedCombo.comboPrice)}
                         </span>
                       </>
                     )}
@@ -871,7 +899,7 @@ function SurpriseBoxModalInner() {
                     className="w-full py-2.5 px-4 rounded-xl bg-crema-tint/80 hover:bg-crema-dark text-tierra font-sans font-semibold text-xs border border-crema-dark transition-colors flex items-center justify-center gap-1.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2"
                   >
                     <ArrowCounterClockwise size={15} weight="bold" />
-                    <span>❌ Probar otra sorpresa</span>
+                    <span>{dict.surprise.tryAnother}</span>
                   </button>
                 </div>
               </div>
