@@ -243,7 +243,7 @@ export default function HomePage() {
             <div className="space-y-2">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-salvia/15 border border-salvia/30 text-xs font-bold text-salvia-dark uppercase tracking-wider">
                 <Gift size={14} weight="bold" />
-                <span>Promoción Especial de Temporada</span>
+                <span>Regalo incluido</span>
               </div>
               <h2 className="font-sans font-extrabold text-3xl sm:text-4xl text-tierra tracking-tight">
                 Promociones con Suculenta de Regalo

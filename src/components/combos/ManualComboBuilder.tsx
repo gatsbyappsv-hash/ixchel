@@ -8,8 +8,15 @@ import {
   Plant,
   evaluateCombo,
   createComboCartProduct,
-  calculateComboComposition,
+  calculateComboPriceCents,
+  fromCents,
+  getAvailablePlanterColors,
+  formatColorLabel,
+  isTwoPiecePlanter,
+  buildTwoPieceComboName,
+  COMBO_SECOND_PLANT_CHARGED,
 } from "@/data/combos";
+import ComboStagePreview from "@/components/combos/ComboStagePreview";
 import { useCartStore } from "@/store/cartStore";
 import { formatPrice } from "@/config/site";
 import {
@@ -24,43 +31,74 @@ import {
 export default function ManualComboBuilder() {
   const [selectedPlant, setSelectedPlant] = useState<Plant>(availablePlants[0]);
   const [selectedPlanter, setSelectedPlanter] = useState<Product>(products[0]);
-  const [selectedColor, setSelectedColor] = useState<string>("Blanco Base");
+  const [secondaryChoice, setSecondaryChoice] = useState<string>("same");
+  const initialColors = getAvailablePlanterColors(products[0]);
+  const [selectedColor, setSelectedColor] = useState<string>(
+    initialColors[0] || "Blanco Base"
+  );
   const [justAdded, setJustAdded] = useState(false);
 
   const { addItem } = useCartStore();
 
+  const isTwoPiece = isTwoPiecePlanter(selectedPlanter);
+  const resolvedSecondaryPlant: Plant | null = !isTwoPiece
+    ? null
+    : secondaryChoice === "none"
+    ? null
+    : secondaryChoice === "same"
+    ? selectedPlant
+    : availablePlants.find((p) => p.id === secondaryChoice) || null;
+  const secondaryIsSame = isTwoPiece && secondaryChoice === "same";
+
+  const availableColors = getAvailablePlanterColors(selectedPlanter);
+  const activeColor = availableColors.includes(selectedColor)
+    ? selectedColor
+    : availableColors[0] || "";
+
   const evaluation = evaluateCombo(selectedPlant, selectedPlanter);
   const isPlanterPricePending = Boolean(selectedPlanter.priceDisplay);
-  const totalPrice = Number((selectedPlant.price + selectedPlanter.price).toFixed(2));
+  const totalPriceCents = calculateComboPriceCents(
+    selectedPlanter,
+    selectedPlant,
+    resolvedSecondaryPlant
+  );
+  const totalPrice = fromCents(totalPriceCents);
 
-  // --- MOTOR DE COMPOSICIÓN VISUAL INTELIGENTE (BASADO EN RECORTE ALFA DE PRECISIÓN) ---
   const hasTransparentPlanter = Boolean(selectedPlanter.transparentImage);
   const hasTransparentPlant = Boolean(selectedPlant.transparentImage);
   const isTransparentComposition = hasTransparentPlanter && hasTransparentPlant;
 
-  const {
-    planterVisualWidth,
-    planterVisualHeight,
-    plantVisualWidth,
-    plantVisualHeight,
-    effectiveMarginBottom,
-    effectiveXOffset,
-  } = calculateComboComposition(selectedPlant, selectedPlanter, 1.0);
+  const isRegaderaMediana =
+    selectedPlanter.name === "Maceta Regadera Mediana" ||
+    selectedPlanter.slug === "maceta-tetera";
+
+  const displayComboTitle = isTwoPiece
+    ? buildTwoPieceComboName(selectedPlanter, selectedPlant, resolvedSecondaryPlant)
+    : isRegaderaMediana
+    ? selectedPlanter.name
+    : `${selectedPlant.name} + ${selectedPlanter.name}`;
+
+  const priceBreakdown = isTwoPiece
+    ? resolvedSecondaryPlant
+      ? `Combo cestas ${formatPrice(selectedPlanter.price)} + ${selectedPlant.name} ${formatPrice(selectedPlant.price)} + ${resolvedSecondaryPlant.name} ${formatPrice(COMBO_SECOND_PLANT_CHARGED ? resolvedSecondaryPlant.price : 0)}`
+      : `Combo cestas ${formatPrice(selectedPlanter.price)} + ${selectedPlant.name} ${formatPrice(selectedPlant.price)}`
+    : `Maceta ${formatPrice(selectedPlanter.price)} + planta ${formatPrice(selectedPlant.price)}`;
 
   const handleAddToCart = () => {
-    const isRegaderaMediana =
-      selectedPlanter.name === "Maceta Regadera Mediana" ||
-      selectedPlanter.slug === "maceta-tetera";
-    const comboTitle = isRegaderaMediana
+    const comboTitle = isTwoPiece
+      ? buildTwoPieceComboName(selectedPlanter, selectedPlant, resolvedSecondaryPlant)
+      : isRegaderaMediana
       ? selectedPlanter.name
       : `Combo: ${selectedPlant.name} + ${selectedPlanter.name}`;
 
     const comboProduct = createComboCartProduct(
       selectedPlant,
       selectedPlanter,
-      comboTitle
+      comboTitle,
+      undefined,
+      resolvedSecondaryPlant
     );
-    addItem(comboProduct, 1, selectedColor);
+    addItem(comboProduct, 1, activeColor || undefined);
 
     setJustAdded(true);
     setTimeout(() => {
@@ -91,7 +129,9 @@ export default function ManualComboBuilder() {
           <div className="flex items-center justify-between pb-2 border-b border-crema-dark/60">
             <h3 className="font-sans font-bold text-sm text-tierra flex items-center gap-1.5">
               <PottedPlant size={18} className="text-salvia-dark" />
-              <span>1. Elige tu Planta</span>
+              <span>
+                {isTwoPiece ? "1. Planta para la cesta mediana" : "1. Elige tu Planta"}
+              </span>
             </h3>
             <span className="text-[11px] text-tierra-muted">
               {availablePlants.length} especies
@@ -158,129 +198,115 @@ export default function ManualComboBuilder() {
             {/* Fondo orgánico suave */}
             <div className="absolute inset-0 bg-gradient-to-b from-crema-tint/50 via-transparent to-crema-tint/80 pointer-events-none" />
 
-            <div className="relative z-10 flex items-center gap-2 mb-2">
+            <div className="relative z-10 flex flex-wrap items-center justify-center gap-2 mb-1">
               <span className="text-[11px] uppercase tracking-wider font-bold text-tierra-muted">
-                Área de Ensamblaje en Vivo
+                Así quedará tu maceta
               </span>
               {isTransparentComposition ? (
                 <span className="px-2 py-0.5 rounded-full bg-salvia/20 text-salvia-dark text-[10px] font-bold">
-                  Composición Inteligente
+                  Vista ilustrativa
                 </span>
               ) : (
                 <span className="px-2 py-0.5 rounded-full bg-crema-dark/50 text-tierra-muted text-[10px] font-medium">
-                  Modo Respaldo
+                  Vista ilustrativa
                 </span>
               )}
             </div>
 
-            {/* ESCENARIO DE ENSAMBLE: Renderizado Proporcional o Fallback */}
-            {isTransparentComposition ? (
-              /* MODO COMPOSICIÓN INTELIGENTE (Plantas y Macetas Sin Fondo) */
-              <div className="relative w-full max-w-sm h-80 flex flex-col items-center justify-end pb-3 my-2 z-10 select-none">
-                {/* 1. Capa Superior (z-20): Planta viva anclada dentro de la boca de la maceta */}
-                <div
-                  key={`plant-trans-${selectedPlant.id}-${selectedPlanter.id}`}
-                  style={{
-                    width: `${plantVisualWidth}px`,
-                    height: `${plantVisualHeight}px`,
-                    marginBottom: `-${effectiveMarginBottom}px`,
-                    transform: effectiveXOffset ? `translateX(${effectiveXOffset}px)` : undefined,
-                  }}
-                  className="relative z-20 animate-in slide-in-from-top-3 fade-in duration-500 flex items-center justify-center transition-all duration-500 ease-out pointer-events-none"
-                >
-                  <Image
-                    src={selectedPlant.transparentImage!}
-                    alt={selectedPlant.name}
-                    fill
-                    sizes="(max-width: 768px) 190px, 260px"
-                    className="object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,0.15)] filter contrast-[1.03] brightness-[0.99]"
-                    priority
-                  />
-                </div>
+            {/* ESCENARIO DE ENSAMBLE CON CAPAS, SUSTRATO, REBORDE FRONTAL Y SOMBRA DE CONTACTO */}
+            <div className="relative z-10 w-full">
+              <ComboStagePreview
+                planter={selectedPlanter}
+                primaryPlant={selectedPlant}
+                secondaryPlant={resolvedSecondaryPlant}
+                secondaryIsSameAsPrimary={secondaryIsSame}
+                selectedColor={activeColor}
+              />
+            </div>
 
-                {/* 2. Capa Base (z-10): Maceta artesanal sin fondo */}
-                <div
-                  key={`planter-trans-${selectedPlanter.id}`}
-                  style={{
-                    width: `${planterVisualWidth}px`,
-                    height: `${planterVisualHeight}px`,
-                  }}
-                  className="relative z-10 animate-in slide-in-from-bottom-3 fade-in duration-500 flex items-center justify-center transition-all duration-500 ease-out pointer-events-none"
-                >
-                  <Image
-                    src={selectedPlanter.transparentImage!}
-                    alt={selectedPlanter.name}
-                    fill
-                    sizes="(max-width: 768px) 210px, 280px"
-                    className="object-contain drop-shadow-[0_6px_14px_rgba(44,35,28,0.08)]"
-                    priority
-                  />
-                </div>
+            {/* Nota discreta bajo la vista previa (Parte B) */}
+            <p className="relative z-10 text-[11px] text-tierra-muted/90 max-w-md mx-auto leading-snug mb-1">
+              Vista ilustrativa: cada planta es única y puede variar un poco en tamaño y color.
+            </p>
 
-                {/* 3. Sombra Unificada en el Piso: Contacto suave en la superficie */}
-                <div
-                  style={{ width: `${Math.round(planterVisualWidth * 0.78)}px` }}
-                  className="h-3.5 rounded-[100%] bg-tierra/22 blur-[5px] -mt-1 mx-auto transition-all duration-500"
-                  aria-hidden="true"
-                />
-              </div>
-            ) : (
-              /* MODO FALLBACK ESTÁNDAR: Cuando alguna pieza carece de recorte limpio */
-              <div className="relative w-full max-w-sm h-72 sm:h-80 flex flex-col items-center justify-end pb-4 my-2 z-10 select-none">
-                {/* Planta */}
-                <div
-                  key={`plant-fallback-${selectedPlant.id}`}
-                  className="relative z-20 w-32 h-32 sm:w-40 sm:h-40 -mb-10 animate-in slide-in-from-top-6 fade-in duration-500 flex items-center justify-center"
+            {/* Selector de segunda planta para combos de dos piezas (Parte C) */}
+            {isTwoPiece && (
+              <div className="relative z-10 w-full mt-2 pt-3 border-t border-crema-dark/50 text-left space-y-2">
+                <span
+                  id="secondary-plant-label"
+                  className="block text-xs font-bold text-tierra"
                 >
-                  <Image
-                    src={selectedPlant.image}
-                    alt={selectedPlant.name}
-                    width={150}
-                    height={150}
-                    className="object-contain drop-shadow-md"
-                  />
-                </div>
-
-                {/* Maceta en tarjeta contenida con marco rústico */}
+                  Planta para la cesta pequeña
+                </span>
                 <div
-                  key={`planter-fallback-${selectedPlanter.id}`}
-                  className="relative z-10 w-44 h-44 sm:w-48 sm:h-48 rounded-2xl overflow-hidden animate-in slide-in-from-bottom-6 fade-in duration-500 shadow-md border border-crema-dark bg-crema-tint/20"
+                  role="group"
+                  aria-labelledby="secondary-plant-label"
+                  className="flex flex-wrap gap-1.5"
                 >
-                  <Image
-                    src={selectedPlanter.images[0]}
-                    alt={selectedPlanter.name}
-                    fill
-                    sizes="200px"
-                    className="object-cover"
-                  />
+                  <button
+                    type="button"
+                    onClick={() => setSecondaryChoice("same")}
+                    className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border ${
+                      secondaryChoice === "same"
+                        ? "bg-salvia-dark text-white border-salvia-dark shadow-xs"
+                        : "bg-crema-tint/80 text-tierra border-crema-dark hover:bg-crema-dark"
+                    }`}
+                  >
+                    Misma planta ({formatPrice(COMBO_SECOND_PLANT_CHARGED ? selectedPlant.price : 0)})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSecondaryChoice("none")}
+                    className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border ${
+                      secondaryChoice === "none"
+                        ? "bg-tierra text-white border-tierra shadow-xs"
+                        : "bg-crema-tint/80 text-tierra border-crema-dark hover:bg-crema-dark"
+                    }`}
+                  >
+                    Sin planta
+                  </button>
+                  {availablePlants.map((plant) => (
+                    <button
+                      key={`small-${plant.id}`}
+                      type="button"
+                      onClick={() => setSecondaryChoice(plant.id)}
+                      className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border ${
+                        secondaryChoice === plant.id
+                          ? "bg-salvia-dark text-white border-salvia-dark shadow-xs"
+                          : "bg-crema-tint/80 text-tierra border-crema-dark hover:bg-crema-dark"
+                      }`}
+                    >
+                      {plant.name} ({formatPrice(COMBO_SECOND_PLANT_CHARGED ? plant.price : 0)})
+                    </button>
+                  ))}
                 </div>
-
-                {/* Sombra de apoyo */}
-                <div className="w-36 h-3.5 rounded-full bg-tierra/15 blur-xs mt-1" />
               </div>
             )}
 
             {/* Ficha rápida del ensamble */}
-            <div className="relative z-10 w-full mt-2 pt-4 border-t border-crema-dark/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-left">
-              <div>
+            <div className="relative z-10 w-full mt-2 pt-4 border-t border-crema-dark/60 flex flex-col sm:flex-row sm:items-start justify-between gap-3 text-left">
+              <div className="min-w-0 flex-1">
                 <span className="text-[10px] uppercase font-bold text-terracotta tracking-wider block">
                   Combo Seleccionado
                 </span>
-                <h4 className="font-sans font-bold text-base text-tierra">
-                  {selectedPlanter.name === "Maceta Regadera Mediana" || selectedPlanter.slug === "maceta-tetera"
-                    ? selectedPlanter.name
-                    : `${selectedPlant.name} + ${selectedPlanter.name}`}
+                <h4 className="font-sans font-bold text-base text-tierra break-words">
+                  {displayComboTitle}
                 </h4>
-                <p className="text-xs text-tierra-muted">
-                  Color maceta: <span className="font-semibold text-tierra">{selectedColor}</span>
-                </p>
+                {activeColor && (
+                  <p className="text-xs text-tierra-muted mt-0.5">
+                    Color de la maceta:{" "}
+                    <span className="font-semibold text-tierra">
+                      {formatColorLabel(activeColor)}
+                    </span>
+                  </p>
+                )}
               </div>
 
-              <div className="text-right shrink-0">
+              <div className="text-left sm:text-right shrink-0">
                 <span className="text-[10px] uppercase font-bold text-tierra-light block">
                   Precio Total
                 </span>
-                <span className="font-sans font-extrabold text-xl sm:text-2xl text-terracotta">
+                <span className="font-sans font-extrabold text-xl sm:text-2xl text-terracotta block">
                   {isPlanterPricePending ? (
                     <span className="text-sm sm:text-base font-bold text-terracotta">
                       ${selectedPlant.price.toFixed(2)} + [PENDIENTE]
@@ -289,26 +315,32 @@ export default function ManualComboBuilder() {
                     formatPrice(totalPrice)
                   )}
                 </span>
+                {!isPlanterPricePending && (
+                  <span className="text-[11px] text-tierra-muted block mt-0.5 leading-snug max-w-[240px] sm:ml-auto">
+                    {priceBreakdown}
+                  </span>
+                )}
               </div>
             </div>
 
-            {/* Selector de color para la maceta */}
-            {selectedPlanter.colors && selectedPlanter.colors.length > 0 && (
-              <div className="relative z-10 w-full pt-3 flex items-center justify-center gap-2">
+            {/* Selector de color para la maceta (solo colores con imagen disponible) */}
+            {availableColors.length > 0 && (
+              <div className="relative z-10 w-full pt-3 flex flex-wrap items-center justify-center gap-2">
                 <span className="text-xs font-semibold text-tierra-muted mr-1">
-                  Color:
+                  Color de la maceta:
                 </span>
-                {selectedPlanter.colors.map((color) => (
+                {availableColors.map((color) => (
                   <button
                     key={color}
+                    type="button"
                     onClick={() => setSelectedColor(color)}
                     className={`px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer border ${
-                      selectedColor === color
+                      activeColor === color
                         ? "bg-terracotta text-white border-terracotta shadow-xs scale-105"
                         : "bg-crema-tint/80 text-tierra border-crema-dark hover:bg-crema-dark"
                     }`}
                   >
-                    {color}
+                    {formatColorLabel(color)}
                   </button>
                 ))}
               </div>
@@ -421,8 +453,9 @@ export default function ManualComboBuilder() {
                   key={planter.id}
                   onClick={() => {
                     setSelectedPlanter(planter);
-                    if (planter.colors && planter.colors.length > 0) {
-                      setSelectedColor(planter.colors[0]);
+                    const nextColors = getAvailablePlanterColors(planter);
+                    if (nextColors.length > 0) {
+                      setSelectedColor(nextColors[0]);
                     }
                   }}
                   className={`w-full text-left p-3 rounded-2xl border transition-all cursor-pointer flex items-center gap-3 ${

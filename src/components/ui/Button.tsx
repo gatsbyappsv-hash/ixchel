@@ -27,7 +27,7 @@ export default function Button({
   ...props
 }: ButtonProps) {
   const baseStyles =
-    "inline-flex items-center justify-center font-sans font-medium whitespace-nowrap transition-all duration-200 select-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none rounded-full";
+    "inline-flex items-center justify-center font-sans font-medium text-center max-w-full sm:whitespace-nowrap transition-all duration-200 select-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none rounded-full";
 
   const sizeStyles = {
     sm: "text-xs px-3.5 py-1.5 gap-1.5 min-h-[36px]",

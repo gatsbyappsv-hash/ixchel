@@ -86,10 +86,10 @@ export default function Footer() {
               </li>
               <li>
                 <Link
-                  href="/contacto"
+                  href="/contacto#preguntas"
                   className="hover:text-terracotta-light transition-colors"
                 >
-                  Preguntas y Cuidados
+                  Preguntas frecuentes
                 </Link>
               </li>
             </ul>
@@ -127,15 +127,17 @@ export default function Footer() {
                 <FacebookLogo size={20} weight="regular" />
               </a>
 
-              <a
-                href={siteConfig.social.tiktok}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-10 h-10 rounded-full bg-crema-tint/10 flex items-center justify-center text-crema hover:bg-terracotta hover:text-white transition-all"
-                aria-label="Seguir a Ixchel en TikTok"
-              >
-                <TiktokLogo size={20} weight="regular" />
-              </a>
+              {siteConfig.social.tiktok && siteConfig.social.tiktok !== "#" && (
+                <a
+                  href={siteConfig.social.tiktok}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-10 h-10 rounded-full bg-crema-tint/10 flex items-center justify-center text-crema hover:bg-terracotta hover:text-white transition-all"
+                  aria-label="Seguir a Ixchel en TikTok"
+                >
+                  <TiktokLogo size={20} weight="regular" />
+                </a>
+              )}
 
               <a
                 href={`https://wa.me/${siteConfig.whatsapp.number}?text=${encodeURIComponent(

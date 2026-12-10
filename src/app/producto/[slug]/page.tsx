@@ -1,7 +1,7 @@
 import React from "react";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getProductBySlug, products } from "@/data/products";
+import { getAllProductStaticSlugs, getProductBySlug } from "@/data/products";
 import ProductDetailView from "@/components/product/ProductDetailView";
 
 interface PageProps {
@@ -9,22 +9,7 @@ interface PageProps {
 }
 
 export async function generateStaticParams() {
-  const legacySlugs = [
-    "maceta-casita",
-    "maceta-concha",
-    "maceta-carro",
-    "maceta-cesta",
-    "maceta-corazon",
-    "maceta-bus",
-    "maceta-vasija",
-    "maceta-pata-de-gato",
-  ];
-  return [
-    ...products.map((product) => ({
-      slug: product.slug,
-    })),
-    ...legacySlugs.map((slug) => ({ slug })),
-  ];
+  return getAllProductStaticSlugs().map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {

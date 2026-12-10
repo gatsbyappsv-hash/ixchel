@@ -81,7 +81,7 @@ export default function ContactoPage() {
                       Ubicación general:
                     </strong>
                     <span className="text-xs sm:text-sm text-tierra-muted leading-relaxed">
-                      {siteConfig.location.region}. {siteConfig.location.workshopNote}
+                      Estudio artesanal en La Libertad, El Salvador. Envíos protegidos a todo el país.
                     </span>
                   </div>
                 </div>
@@ -159,21 +159,26 @@ export default function ContactoPage() {
                     <FacebookLogo size={16} weight="bold" />
                     <span>Facebook</span>
                   </a>
-                  <a
-                    href={siteConfig.social.tiktok}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-crema-tint/60 hover:bg-terracotta/10 border border-crema-dark/60 text-xs font-bold text-terracotta transition-colors"
-                  >
-                    <TiktokLogo size={16} weight="bold" />
-                    <span>TikTok</span>
-                  </a>
+                  {siteConfig.social.tiktok && siteConfig.social.tiktok !== "#" && (
+                    <a
+                      href={siteConfig.social.tiktok}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-crema-tint/60 hover:bg-terracotta/10 border border-crema-dark/60 text-xs font-bold text-terracotta transition-colors"
+                    >
+                      <TiktokLogo size={16} weight="bold" />
+                      <span>TikTok</span>
+                    </a>
+                  )}
                 </div>
               </div>
             </div>
 
             {/* Bloque 2: Preguntas Frecuentes (FAQs) */}
-            <div className="p-6 sm:p-8 rounded-3xl bg-blanco-artesanal border border-crema-dark/70 shadow-xs space-y-5">
+            <div
+              id="preguntas"
+              className="p-6 sm:p-8 rounded-3xl bg-blanco-artesanal border border-crema-dark/70 shadow-xs space-y-5 scroll-mt-24"
+            >
               <div className="border-b border-crema-dark/50 pb-3">
                 <h2 className="font-sans font-extrabold text-2xl text-tierra">
                   Preguntas Frecuentes
@@ -189,11 +194,10 @@ export default function ContactoPage() {
                     key={i}
                     className="p-4 rounded-2xl bg-crema-tint/30 border border-crema-dark/60 space-y-1.5"
                   >
-                    <h3 className="font-sans font-bold text-sm text-tierra flex items-start gap-2">
-                      <span className="text-terracotta font-bold">Q:</span>
-                      <span>{faq.q}</span>
+                    <h3 className="font-sans font-bold text-sm text-tierra">
+                      {faq.q}
                     </h3>
-                    <p className="text-xs sm:text-sm text-tierra-muted leading-relaxed font-sans pl-5">
+                    <p className="text-xs sm:text-sm text-tierra-muted leading-relaxed font-sans">
                       {faq.a}
                     </p>
                   </div>

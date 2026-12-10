@@ -147,7 +147,7 @@ function CatalogContent() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-3">
           <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-salvia-dark uppercase tracking-wider">
             <Sparkle size={14} weight="fill" className="text-luna" />
-            <span>Colección Artesanal Activa</span>
+            <span>Colección artesanal</span>
           </div>
           <h1 className="font-sans font-extrabold text-4xl sm:text-5xl text-tierra">
             Catálogo de Macetas
@@ -371,7 +371,8 @@ function CatalogContent() {
           {/* Lado derecho: Contador y Restablecer en la misma línea */}
           <div className="flex items-center gap-3 text-xs text-tierra-muted shrink-0 ml-auto">
             <span>
-              <strong>{filteredProducts.length}</strong> de {products.length} macetas
+              <strong>{filteredProducts.length}</strong> de {products.length}{" "}
+              {filteredProducts.length === 1 ? "pieza" : "piezas"}
             </span>
             {hasActiveFilters && (
               <button

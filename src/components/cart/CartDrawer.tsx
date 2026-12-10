@@ -5,7 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCartStore } from "@/store/cartStore";
-import { formatPrice, siteConfig } from "@/config/site";
+import { formatPrice } from "@/config/site";
+import { formatColorLabel, fromCents, toCents } from "@/data/combos";
 import {
   X,
   Plus,
@@ -150,17 +151,25 @@ export default function CartDrawer() {
                   <div className="flex-1 flex flex-col justify-between min-w-0">
                     <div className="flex items-start justify-between gap-1">
                       <div className="min-w-0">
-                        <h4 className="font-sans font-bold text-sm text-tierra truncate">
+                        <h4 className="font-sans font-bold text-sm text-tierra leading-snug">
                           {product.name}
                         </h4>
                         <p className="text-[11px] text-tierra-light">
                           {selectedColor ? (
                             <span className="font-semibold text-terracotta">
-                              Color: {selectedColor}{product.sizeLabel ? " • " : ""}
+                              Color: {formatColorLabel(selectedColor)}{product.sizeLabel ? " • " : ""}
                             </span>
                           ) : null}
                           {product.sizeLabel}
                         </p>
+                        {product.comboMeta && product.comboMeta.pieceCount >= 2 && (
+                          <p className="text-[10px] text-tierra-muted mt-0.5 leading-snug">
+                            Mediana: {product.comboMeta.primaryPlant.name} ({formatPrice(product.comboMeta.primaryPlant.price)}) · Pequeña:{" "}
+                            {product.comboMeta.secondaryPlant
+                              ? `${product.comboMeta.secondaryPlant.name} (${formatPrice(product.comboMeta.secondaryPlant.price)})`
+                              : "Sin planta"}
+                          </p>
+                        )}
                       </div>
 
                       <button
@@ -196,7 +205,7 @@ export default function CartDrawer() {
                       </div>
 
                       <span className="font-bold text-sm text-terracotta">
-                        {formatPrice(product.price * quantity)}
+                        {formatPrice(fromCents(toCents(product.price) * quantity))}
                       </span>
                     </div>
                   </div>

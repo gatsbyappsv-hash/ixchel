@@ -1,14 +1,15 @@
 "use client";
 
 import React, { useState } from "react";
-import Image from "next/image";
 import {
   surpriseCombos,
   SurpriseCombo,
   availablePlants,
   createComboCartProduct,
-  calculateComboComposition,
+  getAvailablePlanterColors,
+  isTwoPiecePlanter,
 } from "@/data/combos";
+import ComboStagePreview from "@/components/combos/ComboStagePreview";
 import { products } from "@/data/products";
 import { useCartStore } from "@/store/cartStore";
 import { formatPrice } from "@/config/site";
@@ -312,96 +313,21 @@ export default function SurpriseBoxModal() {
                 <span>{selectedCombo.badge}</span>
               </div>
 
-              {/* Visual del combo: misma composición de alta fidelidad que Arma tu combo */}
+              {/* Visual del combo: misma composición con capas, sustrato y reborde que Arma tu combo */}
               {(() => {
                 const { planter, plant } = getComboDetails(selectedCombo);
-                const isTransparentComposition = Boolean(planter.transparentImage && plant.transparentImage);
-
-                if (isTransparentComposition) {
-                  const {
-                    planterVisualWidth,
-                    planterVisualHeight,
-                    plantVisualWidth,
-                    plantVisualHeight,
-                    effectiveMarginBottom,
-                    effectiveXOffset,
-                  } = calculateComboComposition(plant, planter, 0.82);
-
-                  return (
-                    <div className="relative w-full max-w-[240px] h-56 mx-auto flex flex-col items-center justify-end pb-3 select-none">
-                      {/* 1. Capa Superior (z-20): Planta viva anclada dentro de la boca */}
-                      <div
-                        key={`surprise-plant-${plant.id}-${planter.id}`}
-                        style={{
-                          width: `${plantVisualWidth}px`,
-                          height: `${plantVisualHeight}px`,
-                          marginBottom: `-${effectiveMarginBottom}px`,
-                          transform: effectiveXOffset ? `translateX(${effectiveXOffset}px)` : undefined,
-                        }}
-                        className="relative z-20 animate-in slide-in-from-top-3 fade-in duration-500 flex items-center justify-center pointer-events-none"
-                      >
-                        <Image
-                          src={plant.transparentImage!}
-                          alt={plant.name}
-                          fill
-                          sizes="200px"
-                          className="object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,0.15)] filter contrast-[1.03] brightness-[0.99]"
-                          priority
-                        />
-                      </div>
-
-                      {/* 2. Capa Base (z-10): Maceta artesanal sin fondo */}
-                      <div
-                        key={`surprise-planter-${planter.id}`}
-                        style={{
-                          width: `${planterVisualWidth}px`,
-                          height: `${planterVisualHeight}px`,
-                        }}
-                        className="relative z-10 animate-in slide-in-from-bottom-3 fade-in duration-500 flex items-center justify-center pointer-events-none"
-                      >
-                        <Image
-                          src={planter.transparentImage!}
-                          alt={planter.name}
-                          fill
-                          sizes="200px"
-                          className="object-contain drop-shadow-[0_6px_14px_rgba(44,35,28,0.08)]"
-                          priority
-                        />
-                      </div>
-
-                      {/* 3. Sombra de contacto unificada en el piso */}
-                      <div
-                        style={{ width: `${Math.round(planterVisualWidth * 0.78)}px` }}
-                        className="h-3 rounded-[100%] bg-tierra/22 blur-[4px] -mt-1 mx-auto"
-                        aria-hidden="true"
-                      />
-                    </div>
-                  );
-                }
+                const defaultColor = getAvailablePlanterColors(planter)[0] || "Blanco Base";
+                const isTwoPiece = isTwoPiecePlanter(planter);
 
                 return (
-                  <div className="relative w-full max-w-[220px] h-52 mx-auto flex flex-col items-center justify-end pb-2">
-                    {/* Planta */}
-                    <div className="relative z-20 w-28 h-28 -mb-8 drop-shadow-md">
-                      <Image
-                        src={plant.image}
-                        alt={plant.name}
-                        width={112}
-                        height={112}
-                        className="object-contain"
-                      />
-                    </div>
-                    {/* Maceta */}
-                    <div className="relative z-10 w-36 h-36 rounded-2xl overflow-hidden shadow-sm border border-crema-dark bg-crema-tint/20">
-                      <Image
-                        src={planter.images[0]}
-                        alt={planter.name}
-                        fill
-                        sizes="160px"
-                        className="object-cover"
-                      />
-                    </div>
-                  </div>
+                  <ComboStagePreview
+                    planter={planter}
+                    primaryPlant={plant}
+                    secondaryPlant={isTwoPiece ? plant : null}
+                    secondaryIsSameAsPrimary={isTwoPiece}
+                    selectedColor={defaultColor}
+                    compact
+                  />
                 );
               })()}
 

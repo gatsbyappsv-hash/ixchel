@@ -78,7 +78,9 @@ export default function ProductCard({ product, className = "" }: ProductCardProp
         <div>
           <div className="flex items-center justify-between gap-2 mb-1.5">
             <span className="text-xs font-sans text-salvia-dark font-medium tracking-wide uppercase">
-              {product.finishLabel}
+              {product.finishLabel === "Edición de Color" && (product.colors?.length ?? 0) >= 2
+                ? "Varios colores"
+                : product.finishLabel}
             </span>
             {product.includesSaucer && (
               <span className="text-[11px] text-tierra-light">Plato incluido</span>

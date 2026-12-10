@@ -5,7 +5,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import CartDrawer from "@/components/cart/CartDrawer";
 import CartAnimationOverlay from "@/components/cart/CartAnimationOverlay";
-import { siteConfig } from "@/config/site";
+import { SITE_URL } from "@/config/site";
 
 const caveat = Caveat({
   variable: "--font-caveat",
@@ -22,7 +22,7 @@ const nunito = Nunito({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://ixchel.artesanal"),
+  metadataBase: new URL(SITE_URL),
   title: "Ixchel, Macetas de familia, inspiradas en nuestras raíces",
   description: "Macetas artesanales pensadas para el bienestar de tus plantas.",
   keywords: [
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Ixchel, Macetas de familia, inspiradas en nuestras raíces",
     description: "Macetas artesanales pensadas para el bienestar de tus plantas.",
-    url: "https://ixchel.artesanal",
+    url: SITE_URL,
     siteName: "ixchel",
     images: [
       {

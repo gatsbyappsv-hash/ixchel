@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCartStore } from "@/store/cartStore";
 import { formatPrice } from "@/config/site";
+import { formatColorLabel, fromCents, toCents } from "@/data/combos";
 import Button from "@/components/ui/Button";
 import {
   Plus,
@@ -93,9 +94,13 @@ export default function CartPage() {
                   </div>
 
                   <div className="space-y-1 min-w-0">
-                    <h3 className="font-sans font-bold text-base text-tierra truncate">
+                    <h3 className="font-sans font-bold text-base text-tierra leading-snug">
                       <Link
-                        href={`/producto/${product.slug}`}
+                        href={
+                          product.id.startsWith("combo-")
+                            ? "/encuentra-su-hogar"
+                            : `/producto/${product.slug}`
+                        }
                         className="hover:text-terracotta transition-colors"
                       >
                         {product.name}
@@ -104,11 +109,19 @@ export default function CartPage() {
                     <p className="text-xs text-tierra-muted">
                       {selectedColor ? (
                         <span className="font-semibold text-terracotta">
-                          Color: {selectedColor}{product.sizeLabel ? " • " : ""}
+                          Color: {formatColorLabel(selectedColor)}{product.sizeLabel ? " • " : ""}
                         </span>
                       ) : null}
                       {product.sizeLabel}
                     </p>
+                    {product.comboMeta && product.comboMeta.pieceCount >= 2 && (
+                      <p className="text-[11px] text-tierra-muted leading-snug">
+                        Cesta mediana: {product.comboMeta.primaryPlant.name} ({formatPrice(product.comboMeta.primaryPlant.price)}) · Cesta pequeña:{" "}
+                        {product.comboMeta.secondaryPlant
+                          ? `${product.comboMeta.secondaryPlant.name} (${formatPrice(product.comboMeta.secondaryPlant.price)})`
+                          : "Sin planta"}
+                      </p>
+                    )}
                     <p className="text-xs font-bold text-terracotta">
                       {formatPrice(product.price)} c/u
                     </p>
@@ -139,7 +152,7 @@ export default function CartPage() {
 
                   <div className="text-right min-w-[90px]">
                     <span className="font-extrabold text-base text-tierra font-sans block">
-                      {formatPrice(product.price * quantity)}
+                      {formatPrice(fromCents(toCents(product.price) * quantity))}
                     </span>
                   </div>
 

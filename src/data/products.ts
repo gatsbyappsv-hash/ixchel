@@ -19,6 +19,21 @@ export interface ProductDimensions {
   weight?: string;
 }
 
+export interface ComboPlantLine {
+  id: string;
+  name: string;
+  price: number;
+  slotLabel?: string;
+}
+
+export interface ComboCartMetadata {
+  pieceCount: number;
+  planterPrice: number;
+  primaryPlant: ComboPlantLine;
+  secondaryPlant: ComboPlantLine | null;
+  secondPlantCharged: boolean;
+}
+
 export interface Product {
   id: string;
   slug: string;
@@ -29,6 +44,8 @@ export interface Product {
   price: number;
   priceDisplay?: string; // Placeholder explícito si el precio está pendiente: "[PENDIENTE: precio]"
   transparentImage?: string; // Ruta a la versión sin fondo en /images/sin-fondo-macetas/
+  pieceCount?: number;
+  comboMeta?: ComboCartMetadata;
   dimensions: ProductDimensions;
   finish: "natural" | "color";
   finishLabel: string;
@@ -113,6 +130,7 @@ export const products: Product[] = [
     description:
       "Elaboradas en nuestro taller familiar en La Libertad. Su textura entrelazada aporta calidez artesanal y una superficie táctil agradable. Incluye dos tamaños complementarios para crear composiciones botánicas equilibradas.",
     price: 5.0,
+    pieceCount: 2,
     transparentImage: "/images/sin-fondo-macetas/trimmed/canastas.png",
     dimensions: {
       height: "Mediana: 5.6 cm / Pequeña: 3.7 cm",
@@ -613,22 +631,32 @@ export const products: Product[] = [
   },
 ];
 
+export const PRODUCT_SLUG_ALIASES: Record<string, string> = {
+  "maceta-casita": "maceta-casa-hongo",
+  "maceta-concha": "maceta-concha-organica",
+  "maceta-carro": "maceta-auto-retro",
+  "maceta-cesta": "combo-cestas-trenzadas",
+  "maceta-bus": "maceta-carrito-van-retro",
+  "maceta-bus-retro": "maceta-carrito-van-retro",
+  "maceta-vasija": "maceta-vasija-estilo-barro",
+  "maceta-pata-de-gato": "florero-pata-de-gato",
+  "maceta-regadera-mediana": "maceta-tetera",
+  "cesta-mediana-trenzada": "cesta-grande-trenzada",
+};
+
+export function getAllProductStaticSlugs(): string[] {
+  const uniqueSlugs = new Set<string>(products.map((p) => p.slug));
+  for (const [alias, targetSlug] of Object.entries(PRODUCT_SLUG_ALIASES)) {
+    if (products.some((p) => p.slug === targetSlug)) {
+      uniqueSlugs.add(alias);
+    }
+  }
+  return Array.from(uniqueSlugs);
+}
+
 export function getProductBySlug(slug: string): Product | undefined {
-  return products.find(
-    (p) =>
-      p.slug === slug ||
-      // Compatibilidad con URLs anteriores
-      (slug === "maceta-casita" && p.slug === "maceta-casa-hongo") ||
-      (slug === "maceta-concha" && p.slug === "maceta-concha-organica") ||
-      (slug === "maceta-carro" && p.slug === "maceta-auto-retro") ||
-      (slug === "maceta-cesta" && p.slug === "combo-cestas-trenzadas") ||
-      (slug === "maceta-bus" && p.slug === "maceta-carrito-van-retro") ||
-      (slug === "maceta-bus-retro" && p.slug === "maceta-carrito-van-retro") ||
-      (slug === "maceta-vasija" && p.slug === "maceta-vasija-estilo-barro") ||
-      (slug === "maceta-pata-de-gato" && p.slug === "florero-pata-de-gato") ||
-      (slug === "maceta-regadera-mediana" && p.slug === "maceta-tetera") ||
-      (slug === "cesta-mediana-trenzada" && p.slug === "cesta-grande-trenzada")
-  );
+  const canonical = PRODUCT_SLUG_ALIASES[slug] || slug;
+  return products.find((p) => p.slug === canonical);
 }
 
 export function getFeaturedProducts(): Product[] {

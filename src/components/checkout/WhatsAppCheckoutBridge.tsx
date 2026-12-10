@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { CartItem } from "@/store/cartStore";
 import { formatPrice, siteConfig } from "@/config/site";
+import { formatColorLabel, fromCents, toCents } from "@/data/combos";
 import Button from "@/components/ui/Button";
 import {
   WhatsappLogo,
@@ -70,15 +71,28 @@ export default function WhatsAppCheckoutBridge({
     const productLines = items
       .map(
         (item) => {
+          const lineTotal = fromCents(toCents(item.product.price) * item.quantity);
           const details = [
-            item.selectedColor ? `Color: ${item.selectedColor}` : null,
+            item.selectedColor ? `Color: ${formatColorLabel(item.selectedColor)}` : null,
             item.product.sizeLabel || null,
           ]
             .filter(Boolean)
             .join(", ");
+          const comboPlantDetails =
+            item.product.comboMeta && item.product.comboMeta.pieceCount >= 2
+              ? `\n   ↳ Cesta mediana: ${item.product.comboMeta.primaryPlant.name} (${formatPrice(
+                  item.product.comboMeta.primaryPlant.price
+                )}) · Cesta pequeña: ${
+                  item.product.comboMeta.secondaryPlant
+                    ? `${item.product.comboMeta.secondaryPlant.name} (${formatPrice(
+                        item.product.comboMeta.secondaryPlant.price
+                      )})`
+                    : "Sin planta"
+                }`
+              : "";
           return `• ${item.quantity}x *${item.product.name}*${details ? ` (${details})` : ""} — ${formatPrice(
-            item.product.price * item.quantity
-          )}`;
+            lineTotal
+          )}${comboPlantDetails}`;
         }
       )
       .join("\n");

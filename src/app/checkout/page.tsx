@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCartStore } from "@/store/cartStore";
 import { formatPrice, siteConfig } from "@/config/site";
+import { formatColorLabel, fromCents, toCents } from "@/data/combos";
 import WhatsAppCheckoutBridge from "@/components/checkout/WhatsAppCheckoutBridge";
 import PaymentGatewayBridge from "@/components/checkout/PaymentGatewayBridge";
 import Button from "@/components/ui/Button";
@@ -134,21 +135,29 @@ export default function CheckoutPage() {
                       />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h4 className="font-sans font-bold text-xs text-tierra truncate">
+                      <h4 className="font-sans font-bold text-xs text-tierra leading-snug">
                         {product.name}
                       </h4>
                       <p className="text-[11px] text-tierra-light">
                         {quantity}x •{" "}
                         {selectedColor ? (
                           <span className="font-semibold text-terracotta">
-                            Color: {selectedColor}{product.sizeLabel ? " • " : ""}
+                            Color: {formatColorLabel(selectedColor)}{product.sizeLabel ? " • " : ""}
                           </span>
                         ) : null}
                         {product.sizeLabel}
                       </p>
+                      {product.comboMeta && product.comboMeta.pieceCount >= 2 && (
+                        <p className="text-[10px] text-tierra-muted leading-snug mt-0.5">
+                          Mediana: {product.comboMeta.primaryPlant.name} ({formatPrice(product.comboMeta.primaryPlant.price)}) · Pequeña:{" "}
+                          {product.comboMeta.secondaryPlant
+                            ? `${product.comboMeta.secondaryPlant.name} (${formatPrice(product.comboMeta.secondaryPlant.price)})`
+                            : "Sin planta"}
+                        </p>
+                      )}
                     </div>
                     <span className="font-bold text-xs text-terracotta shrink-0">
-                      {formatPrice(product.price * quantity)}
+                      {formatPrice(fromCents(toCents(product.price) * quantity))}
                     </span>
                   </div>
                 ))}

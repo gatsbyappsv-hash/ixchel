@@ -329,9 +329,9 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
 
             {/* Selector de Cantidad y Botón de Compra */}
             <div className="space-y-3 pt-2">
-              <div className="flex items-center gap-4">
+              <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 sm:gap-4">
                 {/* Control de cantidad */}
-                <div className="flex items-center border border-crema-dark rounded-full bg-blanco-artesanal p-1 shadow-2xs">
+                <div className="flex items-center border border-crema-dark rounded-full bg-blanco-artesanal p-1 shadow-2xs shrink-0">
                   <button
                     onClick={() => setQuantity(Math.max(1, quantity - 1))}
                     className="w-9 h-9 flex items-center justify-center rounded-full text-tierra hover:bg-crema-tint transition-colors cursor-pointer"
@@ -352,7 +352,7 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
                 </div>
 
                 {/* Botón Añadir al Carrito */}
-                <div className="flex-1">
+                <div className="flex-1 min-w-[200px]">
                   <Button
                     id="add-to-cart-detail-btn"
                     onClick={(e) => handleAddToCart(e)}
