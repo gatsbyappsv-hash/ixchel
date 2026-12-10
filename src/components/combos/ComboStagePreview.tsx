@@ -41,6 +41,8 @@ interface ComboStagePreviewProps {
   selectedColor: string;
   compact?: boolean;
   previewAltOverride?: string;
+  chosenPlantLabel?: string;
+  primaryPlantNameOverride?: string;
 }
 
 function polygonToCss(points: [number, number][]): string {
@@ -57,6 +59,8 @@ export default function ComboStagePreview({
   selectedColor,
   compact = false,
   previewAltOverride,
+  chosenPlantLabel = "Planta elegida:",
+  primaryPlantNameOverride,
 }: ComboStagePreviewProps) {
   const isTwoPiece = isTwoPiecePlanter(planter);
   const effectiveSecondary = isTwoPiece ? secondaryPlant : null;
@@ -114,65 +118,66 @@ export default function ComboStagePreview({
     );
   }
 
-  // Fallback limpio cuando una maceta aún no tiene PNG sin fondo (ej. Cesta Pequeña / Cesta Mediana individual)
+  // Fallback limpio cuando una maceta aún no tiene PNG sin fondo (ej. Cesta Pequeña / Cesta Mediana individual):
+  // Regla v1.3 Parte B: nunca superponer una planta recortada sobre una foto con fondo.
   if (!canUseLayeredComposition) {
     const plantSrc = primaryPlant.compositionImage || primaryPlant.transparentImage || primaryPlant.image;
     const potSrc = planterImgSrc || planter.images[0];
+    const displayPlantName = primaryPlantNameOverride || primaryPlant.name;
     return (
       <div
         className={`relative w-full ${
-          compact ? "max-w-[250px]" : "max-w-[360px]"
-        } aspect-[4/3] mx-auto my-2 flex flex-col items-center justify-end pb-3 select-none`}
+          compact ? "max-w-[260px]" : "max-w-[380px]"
+        } mx-auto my-2 flex flex-col items-center justify-center select-none`}
       >
         <div
           key={transitionKey}
-          className="relative w-full h-full flex flex-col items-center justify-end animate-in fade-in duration-200 motion-reduce:animate-none"
+          className="relative w-full flex flex-col items-center animate-in fade-in duration-200 motion-reduce:animate-none"
         >
-          {/* Planta encima */}
+          {/* Fotografía de la maceta sola (object-contain dentro de tarjeta redondeada, sin superposición) */}
           <div
-            className={`relative z-20 ${
-              compact ? "w-24 h-24 -mb-6" : "w-32 h-32 sm:w-36 sm:h-36 -mb-8"
-            } flex items-center justify-center pointer-events-none`}
-            style={{
-              filter:
-                "saturate(0.94) contrast(0.96) brightness(0.98) sepia(0.05) drop-shadow(0 3px 5px rgba(44,35,28,0.20))",
-            }}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={plantSrc}
-              alt=""
-              aria-hidden="true"
-              decoding="async"
-              className="w-full h-full object-contain"
-            />
-          </div>
-
-          {/* Fotografía de la maceta */}
-          <div
-            className={`relative z-10 ${
-              compact ? "w-32 h-32" : "w-44 h-44 sm:w-48 sm:h-48"
-            } rounded-2xl overflow-hidden border border-crema-dark bg-crema-tint/20 shadow-[0_6px_14px_-4px_rgba(44,35,28,0.22)]`}
+            className={`relative w-full ${
+              compact ? "max-w-[210px] h-[148px]" : "max-w-[320px] h-[200px] sm:h-[224px]"
+            } rounded-2xl overflow-hidden border border-crema-dark bg-blanco-artesanal shadow-[0_6px_14px_-4px_rgba(44,35,28,0.16)] flex items-center justify-center p-2`}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={potSrc}
               alt={previewAlt}
               decoding="async"
-              className="w-full h-full object-cover"
+              className="w-full h-full object-contain rounded-xl"
             />
           </div>
 
-          {/* Sombra de contacto pegada al borde inferior */}
+          {/* Ficha separada de la planta elegida (miniatura 48–64px + texto) */}
           <div
-            className="w-40 h-2.5 rounded-[100%] -mt-1.5 pointer-events-none"
-            style={{
-              background:
-                "radial-gradient(ellipse at 50% 50%, rgba(36,27,20,0.26) 0%, rgba(36,27,20,0) 75%)",
-              filter: "blur(2px)",
-            }}
-            aria-hidden="true"
-          />
+            data-testid="chosen-plant-chip"
+            className={`w-full ${
+              compact ? "max-w-[230px] mt-2 px-2.5 py-1.5 gap-2" : "max-w-[320px] mt-3 px-3 py-2 gap-3"
+            } rounded-2xl bg-crema-tint/75 border border-crema-dark/70 flex items-center text-left shadow-2xs`}
+          >
+            <div
+              className={`${
+                compact ? "w-12 h-12" : "w-12 h-12 sm:w-14 sm:h-14"
+              } rounded-xl bg-blanco-artesanal border border-crema-dark/60 flex items-center justify-center p-1 shrink-0 overflow-hidden`}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={plantSrc}
+                alt={displayPlantName}
+                decoding="async"
+                className="w-full h-full object-contain"
+              />
+            </div>
+            <div className="min-w-0 flex-1 leading-tight">
+              <span className="block text-[11px] font-semibold text-tierra-muted">
+                {chosenPlantLabel}
+              </span>
+              <span className="block text-xs sm:text-sm font-bold text-tierra truncate">
+                {displayPlantName}
+              </span>
+            </div>
+          </div>
         </div>
       </div>
     );

@@ -35,18 +35,30 @@ type Phase = "idle" | "opening" | "revealed";
 
 const MemoComboStage = React.memo(ComboStagePreview);
 
-// 10 partículas ligeras (pétalos y brillos en paleta Ixchel) animadas solo con transform y opacity
-const BURST_PARTICLES = [
-  { tx: "-74px", ty: "-68px", rot: "-42deg", delay: "100ms", color: "#d8a643", shape: "petal" },
-  { tx: "72px", ty: "-72px", rot: "38deg", delay: "120ms", color: "#bf692e", shape: "petal" },
-  { tx: "-96px", ty: "-22px", rot: "-70deg", delay: "140ms", color: "#77806b", shape: "dot" },
-  { tx: "94px", ty: "-26px", rot: "64deg", delay: "130ms", color: "#d8a643", shape: "dot" },
-  { tx: "-52px", ty: "-96px", rot: "-24deg", delay: "110ms", color: "#bf692e", shape: "petal" },
-  { tx: "50px", ty: "-98px", rot: "26deg", delay: "150ms", color: "#77806b", shape: "petal" },
-  { tx: "-18px", ty: "-104px", rot: "-12deg", delay: "105ms", color: "#d8a643", shape: "dot" },
-  { tx: "22px", ty: "-102px", rot: "16deg", delay: "135ms", color: "#ede4d3", shape: "dot" },
-  { tx: "-82px", ty: "14px", rot: "-88deg", delay: "160ms", color: "#bf692e", shape: "dot" },
-  { tx: "84px", ty: "12px", rot: "82deg", delay: "155ms", color: "#77806b", shape: "petal" },
+// 18 piezas de confeti y pétalos deterministas (semilla fija, sin Math.random() en render).
+// Emitidas desde la apertura de la caja: subida parabólica + caída por gravedad en modo normal;
+// las primeras 8 piezas flotan suavemente en modo prefers-reduced-motion (A5).
+const CONFETTI_PIECES = [
+  // Primeras 8 piezas: también se muestran en movimiento reducido (pétalos/brillos suaves que despejan la caja)
+  { peakX: "-64px", peakY: "-88px", endX: "-92px", endY: "18px", rotMid: "-140deg", rotEnd: "-260deg", rmX: "-68px", rmY: "-54px", rmRot: "-22deg", delay: "70ms", dur: "680ms", color: "#d8a643", shape: "petal", gentle: true },
+  { peakX: "62px", peakY: "-90px", endX: "90px", endY: "16px", rotMid: "135deg", rotEnd: "255deg", rmX: "66px", rmY: "-56px", rmRot: "24deg", delay: "85ms", dur: "700ms", color: "#bf692e", shape: "petal", gentle: true },
+  { peakX: "-32px", peakY: "-104px", endX: "-46px", endY: "8px", rotMid: "-95deg", rotEnd: "-210deg", rmX: "-38px", rmY: "-74px", rmRot: "-16deg", delay: "75ms", dur: "690ms", color: "#77806b", shape: "petal", gentle: true },
+  { peakX: "30px", peakY: "-106px", endX: "44px", endY: "10px", rotMid: "100deg", rotEnd: "220deg", rmX: "38px", rmY: "-72px", rmRot: "18deg", delay: "95ms", dur: "710ms", color: "#e07a5f", shape: "petal", gentle: true },
+  { peakX: "-86px", peakY: "-58px", endX: "-108px", endY: "30px", rotMid: "-160deg", rotEnd: "-310deg", rmX: "-78px", rmY: "-22px", rmRot: "-26deg", delay: "100ms", dur: "720ms", color: "#d8a643", shape: "confetti", gentle: true },
+  { peakX: "84px", peakY: "-62px", endX: "106px", endY: "28px", rotMid: "155deg", rotEnd: "295deg", rmX: "76px", rmY: "-24px", rmRot: "24deg", delay: "110ms", dur: "690ms", color: "#77806b", shape: "confetti", gentle: true },
+  { peakX: "-12px", peakY: "-114px", endX: "-18px", endY: "-4px", rotMid: "-70deg", rotEnd: "-165deg", rmX: "-16px", rmY: "-82px", rmRot: "-12deg", delay: "80ms", dur: "670ms", color: "#bf692e", shape: "dot", gentle: true },
+  { peakX: "14px", peakY: "-110px", endX: "20px", endY: "-2px", rotMid: "75deg", rotEnd: "175deg", rmX: "18px", rmY: "-80px", rmRot: "14deg", delay: "105ms", dur: "680ms", color: "#d8a643", shape: "dot", gentle: true },
+  // 10 piezas adicionales de confeti para la ráfaga completa del modo normal (total 18)
+  { peakX: "-70px", peakY: "-72px", endX: "-96px", endY: "34px", rotMid: "-190deg", rotEnd: "-340deg", rmX: "0px", rmY: "0px", rmRot: "0deg", delay: "110ms", dur: "730ms", color: "#bf692e", shape: "confetti", gentle: false },
+  { peakX: "68px", peakY: "-76px", endX: "94px", endY: "32px", rotMid: "185deg", rotEnd: "330deg", rmX: "0px", rmY: "0px", rmRot: "0deg", delay: "118ms", dur: "720ms", color: "#d8a643", shape: "confetti", gentle: false },
+  { peakX: "-44px", peakY: "-94px", endX: "-64px", endY: "24px", rotMid: "-120deg", rotEnd: "-245deg", rmX: "0px", rmY: "0px", rmRot: "0deg", delay: "135ms", dur: "710ms", color: "#77806b", shape: "confetti", gentle: false },
+  { peakX: "46px", peakY: "-92px", endX: "66px", endY: "26px", rotMid: "125deg", rotEnd: "250deg", rmX: "0px", rmY: "0px", rmRot: "0deg", delay: "140ms", dur: "700ms", color: "#ede4d3", shape: "confetti", gentle: false },
+  { peakX: "-92px", peakY: "-42px", endX: "-110px", endY: "40px", rotMid: "-205deg", rotEnd: "-360deg", rmX: "0px", rmY: "0px", rmRot: "0deg", delay: "145ms", dur: "740ms", color: "#e07a5f", shape: "petal", gentle: false },
+  { peakX: "92px", peakY: "-46px", endX: "110px", endY: "38px", rotMid: "200deg", rotEnd: "355deg", rmX: "0px", rmY: "0px", rmRot: "0deg", delay: "150ms", dur: "740ms", color: "#d8a643", shape: "petal", gentle: false },
+  { peakX: "-18px", peakY: "-90px", endX: "-26px", endY: "22px", rotMid: "-150deg", rotEnd: "-280deg", rmX: "0px", rmY: "0px", rmRot: "0deg", delay: "155ms", dur: "690ms", color: "#bf692e", shape: "dot", gentle: false },
+  { peakX: "20px", peakY: "-94px", endX: "28px", endY: "20px", rotMid: "145deg", rotEnd: "275deg", rmX: "0px", rmY: "0px", rmRot: "0deg", delay: "160ms", dur: "695ms", color: "#77806b", shape: "dot", gentle: false },
+  { peakX: "-54px", peakY: "-66px", endX: "-76px", endY: "36px", rotMid: "-170deg", rotEnd: "-320deg", rmX: "0px", rmY: "0px", rmRot: "0deg", delay: "165ms", dur: "730ms", color: "#ede4d3", shape: "confetti", gentle: false },
+  { peakX: "54px", peakY: "-68px", endX: "78px", endY: "36px", rotMid: "175deg", rotEnd: "325deg", rmX: "0px", rmY: "0px", rmRot: "0deg", delay: "170ms", dur: "735ms", color: "#e07a5f", shape: "confetti", gentle: false },
 ] as const;
 
 const SOIL_SLOTS = soilBoundsData.slots as Record<
@@ -131,12 +143,48 @@ function SurpriseBoxModalInner() {
   const [justAdded, setJustAdded] = useState(false);
 
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const boxLayerRef = useRef<HTMLDivElement | null>(null);
+  const boxWrapRef = useRef<HTMLDivElement | null>(null);
+  const lidRef = useRef<HTMLDivElement | null>(null);
+  const glowRef = useRef<HTMLDivElement | null>(null);
+  const confettiLayerRef = useRef<HTMLDivElement | null>(null);
+  const resultVisualRef = useRef<HTMLDivElement | null>(null);
+  const statusCopyRef = useRef<HTMLDivElement | null>(null);
+  const stagger1Ref = useRef<HTMLDivElement | null>(null);
+  const stagger2Ref = useRef<HTMLDivElement | null>(null);
+  const stagger3Ref = useRef<HTMLDivElement | null>(null);
   const addBtnRef = useRef<HTMLButtonElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const timersRef = useRef<number[]>([]);
+  const animsRef = useRef<Animation[]>([]);
   const openingStartRef = useRef<number>(0);
 
   const addItem = useCartStore((s) => s.addItem);
+
+  const cancelAnimations = useCallback(() => {
+    for (const anim of animsRef.current) {
+      try {
+        anim.cancel();
+      } catch {
+        // ignore already-finished animations
+      }
+    }
+    animsRef.current = [];
+  }, []);
+
+  const trackAnim = useCallback(
+    (
+      el: HTMLElement | null,
+      keyframes: Keyframe[],
+      options: KeyframeAnimationOptions
+    ) => {
+      if (!el || typeof el.animate !== "function") return null;
+      const anim = el.animate(keyframes, options);
+      animsRef.current.push(anim);
+      return anim;
+    },
+    []
+  );
 
   const clearPendingWork = useCallback(() => {
     if (abortRef.current) {
@@ -147,7 +195,8 @@ function SurpriseBoxModalInner() {
       window.clearTimeout(id);
     }
     timersRef.current = [];
-  }, []);
+    cancelAnimations();
+  }, [cancelAnimations]);
 
   useEffect(() => {
     return () => {
@@ -195,6 +244,188 @@ function SurpriseBoxModalInner() {
     setPhase("revealed");
   }, [phase, clearPendingWork]);
 
+  const launchBurstTimeline = useCallback(
+    (gentleReduced: boolean) => {
+      cancelAnimations();
+
+      if (gentleReduced) {
+        // Parte A5: misma historia visual en versión suave (≤ 1.6s), inmune al reset CSS 0.01ms
+        trackAnim(
+          lidRef.current,
+          [
+            { transform: "translate3d(0, 0, 0) rotate(0deg)", opacity: 1, offset: 0 },
+            { transform: "translate3d(0, -24px, 0) rotate(3deg)", opacity: 0.95, offset: 0.55 },
+            { transform: "translate3d(0, -28px, 0) rotate(4deg)", opacity: 0, offset: 1 },
+          ],
+          { duration: 540, delay: 0, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
+        );
+        trackAnim(
+          statusCopyRef.current,
+          [{ opacity: 1 }, { opacity: 0 }],
+          { duration: 180, delay: 0, easing: "ease-out", fill: "forwards" }
+        );
+        trackAnim(
+          glowRef.current,
+          [
+            { transform: "translate3d(-50%, -50%, 0) scale(0.8)", opacity: 0, offset: 0 },
+            { transform: "translate3d(-50%, -50%, 0) scale(1.08)", opacity: 0.5, offset: 0.45 },
+            { transform: "translate3d(-50%, -50%, 0) scale(1.16)", opacity: 0, offset: 1 },
+          ],
+          { duration: 880, delay: 60, easing: "ease-out", fill: "forwards" }
+        );
+        const confettiNodes = confettiLayerRef.current?.querySelectorAll<HTMLElement>(".sb-confetti");
+        if (confettiNodes) {
+          CONFETTI_PIECES.forEach((p, idx) => {
+            if (!p.gentle) return;
+            const node = confettiNodes[idx];
+            if (!node) return;
+            trackAnim(
+              node,
+              [
+                { transform: "translate3d(-50%, -50%, 0) rotate(0deg) scale(0.7)", opacity: 0, offset: 0 },
+                { transform: `translate3d(calc(-50% + ${p.rmX} * 0.45), calc(-50% + ${p.rmY} * 0.45), 0) rotate(calc(${p.rmRot} * 0.45)) scale(0.95)`, opacity: 0.95, offset: 0.32 },
+                { transform: `translate3d(calc(-50% + ${p.rmX} * 0.85), calc(-50% + ${p.rmY} * 0.85), 0) rotate(calc(${p.rmRot} * 0.85)) scale(1)`, opacity: 0.85, offset: 0.72 },
+                { transform: `translate3d(calc(-50% + ${p.rmX}), calc(-50% + ${p.rmY}), 0) rotate(${p.rmRot}) scale(1)`, opacity: 0, offset: 1 },
+              ],
+              {
+                duration: 880,
+                delay: parseInt(p.delay, 10) || 80,
+                easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+                fill: "forwards",
+              }
+            );
+          });
+        }
+        trackAnim(
+          boxLayerRef.current,
+          [
+            { opacity: 1 },
+            { opacity: 0 },
+          ],
+          { duration: 560, delay: 260, easing: "ease-out", fill: "forwards" }
+        );
+        trackAnim(
+          boxWrapRef.current,
+          [
+            { transform: "translate3d(0, 0, 0) scale(1)", opacity: 1 },
+            { transform: "translate3d(0, 3px, 0) scale(0.96)", opacity: 0 },
+          ],
+          { duration: 560, delay: 260, easing: "ease-out", fill: "forwards" }
+        );
+        trackAnim(
+          resultVisualRef.current,
+          [
+            { transform: "translate3d(0, 12px, 0) scale(0.94)", opacity: 0 },
+            { transform: "translate3d(0, 0, 0) scale(1)", opacity: 1 },
+          ],
+          { duration: 600, delay: 260, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
+        );
+        [
+          { ref: stagger1Ref.current, delay: 840 },
+          { ref: stagger2Ref.current, delay: 920 },
+          { ref: stagger3Ref.current, delay: 1000 },
+        ].forEach(({ ref, delay }) => {
+          trackAnim(
+            ref,
+            [
+              { transform: "translate3d(0, 8px, 0)", opacity: 0 },
+              { transform: "translate3d(0, 0, 0)", opacity: 1 },
+            ],
+            { duration: 300, delay, easing: "ease-out", fill: "forwards" }
+          );
+        });
+        return;
+      }
+
+      // Modo normal: tapa saltando + moño + destello + 18 piezas de confeti con gravedad + maceta emergiendo
+      trackAnim(
+        lidRef.current,
+        [
+          { transform: "translate3d(0, 0, 0) rotate(0deg)", opacity: 1, offset: 0 },
+          { transform: "translate3d(24px, -48px, 0) rotate(26deg)", opacity: 0.96, offset: 0.68 },
+          { transform: "translate3d(32px, -56px, 0) rotate(34deg)", opacity: 0, offset: 1 },
+        ],
+        { duration: 420, delay: 0, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "forwards" }
+      );
+      trackAnim(
+        statusCopyRef.current,
+        [{ opacity: 1 }, { opacity: 0 }],
+        { duration: 220, delay: 160, easing: "ease-out", fill: "forwards" }
+      );
+      trackAnim(
+        glowRef.current,
+        [
+          { transform: "translate3d(-50%, -50%, 0) scale(0.65)", opacity: 0, offset: 0 },
+          { transform: "translate3d(-50%, -50%, 0) scale(1.12)", opacity: 0.62, offset: 0.42 },
+          { transform: "translate3d(-50%, -50%, 0) scale(1.28)", opacity: 0, offset: 1 },
+        ],
+        { duration: 640, delay: 100, easing: "ease-out", fill: "forwards" }
+      );
+      const confettiNodes = confettiLayerRef.current?.querySelectorAll<HTMLElement>(".sb-confetti");
+      if (confettiNodes) {
+        CONFETTI_PIECES.forEach((p, idx) => {
+          const node = confettiNodes[idx];
+          if (!node) return;
+          trackAnim(
+            node,
+            [
+              { transform: "translate3d(-50%, -50%, 0) rotate(0deg) scale(0.35)", opacity: 0, offset: 0 },
+              { transform: `translate3d(calc(-50% + ${p.peakX} * 0.45), calc(-50% + ${p.peakY} * 0.55), 0) rotate(calc(${p.rotMid} * 0.4)) scale(0.85)`, opacity: 1, offset: 0.14 },
+              { transform: `translate3d(calc(-50% + ${p.peakX}), calc(-50% + ${p.peakY}), 0) rotate(${p.rotMid}) scale(1.05)`, opacity: 1, offset: 0.38 },
+              { transform: `translate3d(calc(-50% + ${p.endX} * 0.88), calc(-50% + ${p.endY} * 0.72), 0) rotate(calc(${p.rotEnd} * 0.85)) scale(0.95)`, opacity: 0.9, offset: 0.82 },
+              { transform: `translate3d(calc(-50% + ${p.endX}), calc(-50% + ${p.endY}), 0) rotate(${p.rotEnd}) scale(0.9)`, opacity: 0, offset: 1 },
+            ],
+            {
+              duration: parseInt(p.dur, 10) || 700,
+              delay: parseInt(p.delay, 10) || 100,
+              easing: "cubic-bezier(0.18, 0.88, 0.36, 1)",
+              fill: "forwards",
+            }
+          );
+        });
+      }
+      trackAnim(
+        boxLayerRef.current,
+        [
+          { opacity: 1 },
+          { opacity: 0 },
+        ],
+        { duration: 580, delay: 250, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" }
+      );
+      trackAnim(
+        boxWrapRef.current,
+        [
+          { transform: "translate3d(0, 0, 0) scale(1)", opacity: 1 },
+          { transform: "translate3d(0, 6px, 0) scale(0.96)", opacity: 0 },
+        ],
+        { duration: 580, delay: 250, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" }
+      );
+      trackAnim(
+        resultVisualRef.current,
+        [
+          { transform: "translate3d(0, 24px, 0) scale(0.8)", opacity: 0 },
+          { transform: "translate3d(0, 0, 0) scale(1)", opacity: 1 },
+        ],
+        { duration: 700, delay: 250, easing: "cubic-bezier(0.2, 0.9, 0.3, 1.2)", fill: "forwards" }
+      );
+      [
+        { ref: stagger1Ref.current, delay: 950 },
+        { ref: stagger2Ref.current, delay: 1030 },
+        { ref: stagger3Ref.current, delay: 1110 },
+      ].forEach(({ ref, delay }) => {
+        trackAnim(
+          ref,
+          [
+            { transform: "translate3d(0, 8px, 0)", opacity: 0 },
+            { transform: "translate3d(0, 0, 0)", opacity: 1 },
+          ],
+          { duration: 340, delay, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
+        );
+      });
+    },
+    [cancelAnimations, trackAnim]
+  );
+
   const handleOpenBox = useCallback(() => {
     // Anti doble clic: no relanza mientras está abriendo (B5)
     if (phase === "opening") return;
@@ -215,7 +446,7 @@ function SurpriseBoxModalInner() {
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     if (stageRef.current) {
-      stageRef.current.dataset.anim = prefersReducedMotion ? "reduced" : "wobble";
+      stageRef.current.dataset.anim = prefersReducedMotion ? "reduced-prep" : "wobble";
     }
 
     // 2. Montar el resultado oculto (opacity: 0) y comenzar precarga + decode()
@@ -225,27 +456,62 @@ function SurpriseBoxModalInner() {
     const imageUrls = collectComboImageUrls(chosen);
     const decodePromise = preloadAndDecode(imageUrls, controller.signal);
 
+    // Parte A5: movimiento reducido conserva toda la historia en versión suave (≤ 1.6s)
+    // sin temblor ni vuelos largos: tapa sube ~24px y desvanece, resplandor suave, 8 pétalos flotando, maceta emerge.
     if (prefersReducedMotion) {
-      const capPromise = new Promise<void>((res) => {
-        const id = window.setTimeout(res, 400);
+      const minPrep = new Promise<void>((res) => {
+        const id = window.setTimeout(res, 120);
         timersRef.current.push(id);
       });
-      Promise.race([decodePromise, capPromise]).then(() => {
+      const maxCap = new Promise<void>((res) => {
+        const id = window.setTimeout(res, 200);
+        timersRef.current.push(id);
+      });
+      Promise.all([minPrep, Promise.race([decodePromise, maxCap])]).then(() => {
         if (controller.signal.aborted) return;
         if (stageRef.current) {
-          stageRef.current.dataset.anim = "reduced-reveal";
+          stageRef.current.dataset.anim = "reduced-burst";
         }
+        launchBurstTimeline(true);
+        // 120ms prep + 1360ms revelación suave = ~1.48s total (≤ 1.6s)
         const finishId = window.setTimeout(() => {
           if (controller.signal.aborted) return;
+          cancelAnimations();
           if (stageRef.current) {
             stageRef.current.dataset.anim = "done";
           }
           setPhase("revealed");
-        }, 300);
+        }, 1360);
         timersRef.current.push(finishId);
       });
       return;
     }
+
+    // Fase 1–2 normal (0–900ms): entrada y temblor de expectativa vía WAAPI
+    window.requestAnimationFrame(() => {
+      if (controller.signal.aborted) return;
+      trackAnim(
+        boxWrapRef.current,
+        [
+          { transform: "translate3d(0, 4px, 0) scale(0.92)", opacity: 0.85 },
+          { transform: "translate3d(0, 0, 0) scale(1)", opacity: 1 },
+        ],
+        { duration: 250, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
+      );
+      trackAnim(
+        boxWrapRef.current,
+        [
+          { transform: "translate3d(0, 0, 0) rotate(0deg) scale(1)", offset: 0 },
+          { transform: "translate3d(-2px, 0, 0) rotate(-3deg) scale(1.02)", offset: 0.16 },
+          { transform: "translate3d(2px, -1px, 0) rotate(3deg) scale(1.03)", offset: 0.33 },
+          { transform: "translate3d(-2px, 0, 0) rotate(-2.5deg) scale(1.02)", offset: 0.5 },
+          { transform: "translate3d(2px, -1px, 0) rotate(2.5deg) scale(1.03)", offset: 0.66 },
+          { transform: "translate3d(-1px, 0, 0) rotate(-1.5deg) scale(1.01)", offset: 0.83 },
+          { transform: "translate3d(0, 0, 0) rotate(0deg) scale(1)", offset: 1 },
+        ],
+        { duration: 650, delay: 250, easing: "ease-in-out", iterations: Infinity }
+      );
+    });
 
     // 3. Fase de expectativa: mínimo 900ms; si decode() tarda, extiende hasta +600ms (1500ms máx)
     const minAnticipation = new Promise<void>((res) => {
@@ -260,22 +526,24 @@ function SurpriseBoxModalInner() {
     Promise.all([minAnticipation, Promise.race([decodePromise, maxDecodeCap])]).then(() => {
       if (controller.signal.aborted) return;
 
-      // Dispara la línea de tiempo CSS sincronizada sin causar re-render de React
+      // Dispara la línea de tiempo GPU sincronizada sin causar re-render de React
       if (stageRef.current) {
         stageRef.current.dataset.anim = "burst";
       }
+      launchBurstTimeline(false);
 
-      // Fin de la coreografía (900ms expectativa + 1450ms revelación = ~2.35s total)
+      // Fin de la coreografía (900ms expectativa + 1500ms revelación = ~2.40s total)
       const finishId = window.setTimeout(() => {
         if (controller.signal.aborted) return;
+        cancelAnimations();
         if (stageRef.current) {
           stageRef.current.dataset.anim = "done";
         }
         setPhase("revealed");
-      }, 1450);
+      }, 1500);
       timersRef.current.push(finishId);
     });
-  }, [phase, clearPendingWork]);
+  }, [phase, clearPendingWork, cancelAnimations, launchBurstTimeline, trackAnim]);
 
   const details = useMemo(
     () => (selectedCombo ? getComboDetails(selectedCombo) : null),
@@ -285,6 +553,11 @@ function SurpriseBoxModalInner() {
   const locCombo = useMemo(
     () => (selectedCombo ? getLocalizedSurpriseCombo(selectedCombo, lang) : null),
     [selectedCombo, lang]
+  );
+
+  const locPlantName = useMemo(
+    () => (details ? getLocalizedPlant(details.plant, lang).name : undefined),
+    [details, lang]
   );
 
   const previewAlt = useMemo(() => {
@@ -328,6 +601,7 @@ function SurpriseBoxModalInner() {
       <style jsx>{`
         .sb-stage {
           position: relative;
+          contain: layout paint;
         }
 
         /* 1. Entrada y expectativa de la caja */
@@ -344,7 +618,7 @@ function SurpriseBoxModalInner() {
         .sb-stage[data-phase="opening"] .sb-box-wrap,
         .sb-stage[data-phase="opening"] .sb-lid,
         .sb-stage[data-phase="opening"] .sb-glow,
-        .sb-stage[data-phase="opening"] .sb-particle,
+        .sb-stage[data-phase="opening"] .sb-confetti,
         .sb-stage[data-phase="opening"] .sb-result-visual,
         .sb-stage[data-phase="opening"] .sb-stagger-1,
         .sb-stage[data-phase="opening"] .sb-stagger-2,
@@ -458,27 +732,8 @@ function SurpriseBoxModalInner() {
           transform: translate3d(-50%, 0, 0);
         }
 
-        /* Fase 1–2 (0–900ms): entrada suave + 3 oscilaciones de expectativa */
-        .sb-stage[data-anim="wobble"] .sb-box-wrap {
-          animation:
-            sbBoxEnter 250ms cubic-bezier(0.22, 1, 0.36, 1) forwards,
-            sbBoxWobble 650ms ease-in-out 250ms infinite;
-        }
-
-        /* Fase 3–5 (burst, 900–1850ms): tapa salta, destello, partículas, caja desvanece, maceta emerge */
-        .sb-stage[data-anim="burst"] .sb-lid {
-          animation: sbLidPop 420ms cubic-bezier(0.16, 1, 0.3, 1) 0ms forwards;
-        }
-
-        .sb-stage[data-anim="burst"] .sb-box-wrap {
-          animation: sbBoxFadeOut 580ms cubic-bezier(0.4, 0, 0.2, 1) 250ms forwards;
-        }
-
-        .sb-stage[data-anim="burst"] .sb-status-copy {
-          animation: sbFadeOutFast 220ms ease-out 180ms forwards;
-        }
-
-        .sb-stage[data-anim="done"] .sb-box-layer {
+        .sb-stage[data-anim="done"] .sb-box-layer,
+        .sb-stage[data-phase="revealed"] .sb-box-layer {
           opacity: 0;
           pointer-events: none;
         }
@@ -486,36 +741,37 @@ function SurpriseBoxModalInner() {
         /* Resplandor radial */
         .sb-glow {
           position: absolute;
+          left: 50%;
+          top: 46%;
           width: 220px;
           height: 220px;
           border-radius: 999px;
           background: radial-gradient(
             circle,
-            rgba(216, 166, 67, 0.55) 0%,
-            rgba(191, 105, 46, 0.22) 45%,
+            rgba(216, 166, 67, 0.58) 0%,
+            rgba(191, 105, 46, 0.24) 45%,
             rgba(191, 105, 46, 0) 72%
           );
           opacity: 0;
-          transform: scale(0.65);
+          transform: translate3d(-50%, -50%, 0) scale(0.65);
           pointer-events: none;
         }
 
-        .sb-stage[data-anim="burst"] .sb-glow {
-          animation: sbGlowPulse 520ms ease-out 100ms forwards;
+        /* Capa de confeti y pétalos emitidos desde la apertura de la caja (sin box-shadow ni filter) */
+        .sb-fx-layer {
+          position: absolute;
+          inset: 0;
+          pointer-events: none;
+          contain: layout paint;
         }
 
-        /* Partículas puras GPU */
-        .sb-particle {
+        .sb-confetti {
           position: absolute;
           left: 50%;
-          top: 50%;
+          top: 46%;
           opacity: 0;
-          transform: translate3d(-50%, -50%, 0) scale(0.4);
+          transform: translate3d(-50%, -50%, 0) scale(0.35);
           pointer-events: none;
-        }
-
-        .sb-stage[data-anim="burst"] .sb-particle {
-          animation: sbParticleBurst 560ms cubic-bezier(0.16, 1, 0.3, 1) var(--p-delay) forwards;
         }
 
         /* Resultado pre-montado y emergiendo de la caja */
@@ -524,11 +780,8 @@ function SurpriseBoxModalInner() {
           transform: translate3d(0, 24px, 0) scale(0.8);
         }
 
-        .sb-stage[data-anim="burst"] .sb-result-visual {
-          animation: sbPotEmerge 700ms cubic-bezier(0.2, 0.9, 0.3, 1.2) 250ms forwards;
-        }
-
-        .sb-stage[data-anim="done"] .sb-result-visual {
+        .sb-stage[data-anim="done"] .sb-result-visual,
+        .sb-stage[data-phase="revealed"] .sb-result-visual {
           opacity: 1;
           transform: translate3d(0, 0, 0) scale(1);
         }
@@ -541,155 +794,14 @@ function SurpriseBoxModalInner() {
           transform: translate3d(0, 8px, 0);
         }
 
-        .sb-stage[data-anim="burst"] .sb-stagger-1 {
-          animation: sbFadeUp 340ms cubic-bezier(0.22, 1, 0.36, 1) 950ms forwards;
-        }
-        .sb-stage[data-anim="burst"] .sb-stagger-2 {
-          animation: sbFadeUp 340ms cubic-bezier(0.22, 1, 0.36, 1) 1030ms forwards;
-        }
-        .sb-stage[data-anim="burst"] .sb-stagger-3 {
-          animation: sbFadeUp 340ms cubic-bezier(0.22, 1, 0.36, 1) 1110ms forwards;
-        }
-
         .sb-stage[data-anim="done"] .sb-stagger-1,
         .sb-stage[data-anim="done"] .sb-stagger-2,
-        .sb-stage[data-anim="done"] .sb-stagger-3 {
+        .sb-stage[data-anim="done"] .sb-stagger-3,
+        .sb-stage[data-phase="revealed"] .sb-stagger-1,
+        .sb-stage[data-phase="revealed"] .sb-stagger-2,
+        .sb-stage[data-phase="revealed"] .sb-stagger-3 {
           opacity: 1;
           transform: translate3d(0, 0, 0);
-        }
-
-        /* Modo prefers-reduced-motion: fundido limpio de 300ms sin temblor ni partículas */
-        .sb-stage[data-anim="reduced-reveal"] .sb-box-layer {
-          transition: opacity 300ms ease !important;
-          opacity: 0;
-        }
-        .sb-stage[data-anim="reduced-reveal"] .sb-result-visual,
-        .sb-stage[data-anim="reduced-reveal"] .sb-stagger-1,
-        .sb-stage[data-anim="reduced-reveal"] .sb-stagger-2,
-        .sb-stage[data-anim="reduced-reveal"] .sb-stagger-3 {
-          transition: opacity 300ms ease !important;
-          opacity: 1;
-          transform: translate3d(0, 0, 0) scale(1);
-        }
-
-        @keyframes sbBoxEnter {
-          0% {
-            transform: translate3d(0, 4px, 0) scale(0.92);
-            opacity: 0.85;
-          }
-          100% {
-            transform: translate3d(0, 0, 0) scale(1);
-            opacity: 1;
-          }
-        }
-
-        @keyframes sbBoxWobble {
-          0%, 100% {
-            transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
-          }
-          16% {
-            transform: translate3d(-2px, 0, 0) rotate(-3deg) scale(1.02);
-          }
-          33% {
-            transform: translate3d(2px, -1px, 0) rotate(3deg) scale(1.03);
-          }
-          50% {
-            transform: translate3d(-2px, 0, 0) rotate(-2.5deg) scale(1.02);
-          }
-          66% {
-            transform: translate3d(2px, -1px, 0) rotate(2.5deg) scale(1.03);
-          }
-          83% {
-            transform: translate3d(-1px, 0, 0) rotate(-1.5deg) scale(1.01);
-          }
-        }
-
-        /* Trayectoria contenida para que tapa y moño nunca se recorten en 360–1280px */
-        @keyframes sbLidPop {
-          0% {
-            transform: translate3d(0, 0, 0) rotate(0deg);
-            opacity: 1;
-          }
-          70% {
-            transform: translate3d(26px, -50px, 0) rotate(28deg);
-            opacity: 0.95;
-          }
-          100% {
-            transform: translate3d(34px, -58px, 0) rotate(36deg);
-            opacity: 0;
-          }
-        }
-
-        @keyframes sbBoxFadeOut {
-          0% {
-            transform: translate3d(0, 0, 0) scale(1);
-            opacity: 1;
-          }
-          100% {
-            transform: translate3d(0, 6px, 0) scale(0.94);
-            opacity: 0;
-          }
-        }
-
-        @keyframes sbFadeOutFast {
-          0% {
-            opacity: 1;
-          }
-          100% {
-            opacity: 0;
-          }
-        }
-
-        @keyframes sbGlowPulse {
-          0% {
-            transform: scale(0.65);
-            opacity: 0;
-          }
-          42% {
-            transform: scale(1.12);
-            opacity: 0.6;
-          }
-          100% {
-            transform: scale(1.28);
-            opacity: 0;
-          }
-        }
-
-        @keyframes sbParticleBurst {
-          0% {
-            transform: translate3d(-50%, -50%, 0) rotate(0deg) scale(0.4);
-            opacity: 0;
-          }
-          22% {
-            opacity: 1;
-          }
-          100% {
-            transform: translate3d(calc(-50% + var(--tx)), calc(-50% + var(--ty)), 0)
-              rotate(var(--rot)) scale(1);
-            opacity: 0;
-          }
-        }
-
-        @keyframes sbPotEmerge {
-          0% {
-            transform: translate3d(0, 24px, 0) scale(0.8);
-            opacity: 0;
-          }
-          100% {
-            transform: translate3d(0, 0, 0) scale(1);
-            opacity: 1;
-          }
-        }
-
-        @keyframes sbFadeUp {
-          0% {
-            transform: translate3d(0, 8px, 0);
-            opacity: 0;
-          }
-          100% {
-            transform: translate3d(0, 0, 0);
-            opacity: 1;
-          }
         }
       `}</style>
 
@@ -707,12 +819,12 @@ function SurpriseBoxModalInner() {
         </p>
       </div>
 
-      {/* Tarjeta de escenario con altura estable (sin saltos de layout ni recorte superior) */}
+      {/* Tarjeta de escenario con altura estable y contain: layout paint (sin recorte superior ni repintado de página) */}
       <div
         ref={stageRef}
         data-phase={phase}
         onClick={phase === "opening" ? skipToRevealed : undefined}
-        className={`sb-stage max-w-md mx-auto px-6 sm:px-8 pt-12 pb-8 rounded-3xl bg-blanco-artesanal border-2 border-crema-dark shadow-md flex flex-col items-center justify-center min-h-[540px] text-center relative overflow-x-clip ${
+        className={`sb-stage max-w-md mx-auto px-6 sm:px-8 pt-14 pb-8 rounded-3xl bg-blanco-artesanal border-2 border-crema-dark shadow-md flex flex-col items-center justify-center min-h-[550px] text-center relative overflow-x-clip ${
           phase === "opening" ? "cursor-pointer" : ""
         }`}
       >
@@ -722,12 +834,12 @@ function SurpriseBoxModalInner() {
           aria-hidden="true"
         />
 
-        {/* Escenario visual superpuesto (caja + resplandor + partículas + maceta pre-montada) */}
+        {/* Escenario visual superpuesto (caja + resplandor + confeti/pétalos + maceta pre-montada) */}
         <div className="relative z-10 w-full flex flex-col items-center">
           <div className="relative w-full h-[250px] flex items-center justify-center">
             {/* Capa A: Caja de regalo (visible en idle y opening; se desvanece mientras emerge la maceta) */}
             {phase !== "revealed" && (
-              <div className="sb-box-layer absolute inset-0 flex flex-col items-center justify-center pt-10">
+              <div ref={boxLayerRef} className="sb-box-layer absolute inset-0 flex flex-col items-center justify-center pt-10">
                 <button
                   id="boxContainer"
                   type="button"
@@ -740,9 +852,9 @@ function SurpriseBoxModalInner() {
                   aria-label={dict.surprise.openBoxAria}
                   className="group relative flex flex-col items-center justify-center p-6 rounded-2xl cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2 focus-visible:ring-offset-blanco-artesanal"
                 >
-                  <div className="sb-box-wrap">
+                  <div ref={boxWrapRef} className="sb-box-wrap">
                     <div className="sb-box">
-                      <div id="cover" className="sb-lid">
+                      <div ref={lidRef} id="cover" className="sb-lid">
                         <div className="sb-lid-ribbon" />
                         <div className="sb-bow" aria-hidden="true">
                           <span className="sb-bow-knot" />
@@ -756,29 +868,36 @@ function SurpriseBoxModalInner() {
               </div>
             )}
 
-            {/* Capa B: Destello radial + 10 partículas GPU (solo durante opening) */}
+            {/* Capa B: Destello radial + 18 piezas de confeti/pétalos GPU (8 suaves en movimiento reducido) */}
             {phase === "opening" && (
-              <div
-                className="absolute inset-0 flex items-center justify-center pointer-events-none"
-                aria-hidden="true"
-              >
-                <div className="sb-glow" />
-                {BURST_PARTICLES.map((p, idx) => (
+              <div ref={confettiLayerRef} className="sb-fx-layer" aria-hidden="true">
+                <div ref={glowRef} className="sb-glow" />
+                {CONFETTI_PIECES.map((p, idx) => (
                   <span
                     key={idx}
-                    className="sb-particle"
-                    style={
-                      {
-                        "--tx": p.tx,
-                        "--ty": p.ty,
-                        "--rot": p.rot,
-                        "--p-delay": p.delay,
-                        width: p.shape === "petal" ? "10px" : "7px",
-                        height: p.shape === "petal" ? "6px" : "7px",
-                        borderRadius: p.shape === "petal" ? "60% 40% 60% 40%" : "999px",
-                        backgroundColor: p.color,
-                      } as React.CSSProperties
-                    }
+                    data-gentle={p.gentle ? "true" : "false"}
+                    className="sb-confetti"
+                    style={{
+                      width:
+                        p.shape === "confetti"
+                          ? "11px"
+                          : p.shape === "petal"
+                          ? "13px"
+                          : "8px",
+                      height:
+                        p.shape === "confetti"
+                          ? "6px"
+                          : p.shape === "petal"
+                          ? "8px"
+                          : "8px",
+                      borderRadius:
+                        p.shape === "confetti"
+                          ? "2px"
+                          : p.shape === "petal"
+                          ? "65% 35% 65% 35%"
+                          : "999px",
+                      backgroundColor: p.color,
+                    }}
                   />
                 ))}
               </div>
@@ -787,6 +906,7 @@ function SurpriseBoxModalInner() {
             {/* Capa C: Resultado pre-montado desde t=0 (emerge de la caja sin parpadeo) */}
             {selectedCombo && details && (
               <div
+                ref={resultVisualRef}
                 className={`sb-result-visual absolute inset-0 flex flex-col items-center justify-center ${
                   phase === "revealed" ? "pointer-events-auto" : "pointer-events-none"
                 }`}
@@ -799,6 +919,8 @@ function SurpriseBoxModalInner() {
                   selectedColor={details.defaultColor}
                   compact
                   previewAltOverride={previewAlt}
+                  chosenPlantLabel={dict.comboBuilder.chosenPlantLabel}
+                  primaryPlantNameOverride={locPlantName}
                 />
               </div>
             )}
@@ -808,6 +930,7 @@ function SurpriseBoxModalInner() {
           <div className="relative w-full min-h-[220px] flex flex-col justify-center mt-2">
             {phase !== "revealed" && (
               <div
+                ref={statusCopyRef}
                 className={`sb-status-copy space-y-1.5 ${
                   selectedCombo ? "absolute inset-x-0 top-6 pointer-events-none" : ""
                 }`}
@@ -838,7 +961,7 @@ function SurpriseBoxModalInner() {
                   phase === "revealed" ? "pointer-events-auto" : "pointer-events-none"
                 }`}
               >
-                <div className="sb-stagger-1 space-y-1">
+                <div ref={stagger1Ref} className="sb-stagger-1 space-y-1">
                   <div className="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-salvia/20 text-salvia-dark text-xs font-bold uppercase tracking-wider mb-1">
                     <Sparkle size={13} weight="fill" className="text-terracotta" />
                     <span>{locCombo.badge}</span>
@@ -854,7 +977,7 @@ function SurpriseBoxModalInner() {
                   </p>
                 </div>
 
-                <div className="sb-stagger-2 pt-2 border-t border-crema-dark/60 flex items-center justify-between px-2">
+                <div ref={stagger2Ref} className="sb-stagger-2 pt-2 border-t border-crema-dark/60 flex items-center justify-between px-2">
                   <span className="text-xs text-tierra-muted">
                     {dict.surprise.comboPriceLabel}
                   </span>
@@ -863,7 +986,7 @@ function SurpriseBoxModalInner() {
                   </span>
                 </div>
 
-                <div className="sb-stagger-3 space-y-2 pt-1">
+                <div ref={stagger3Ref} className="sb-stagger-3 space-y-2 pt-1">
                   <button
                     ref={addBtnRef}
                     id="add-surprise-to-cart-btn"

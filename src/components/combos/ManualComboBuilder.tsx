@@ -241,6 +241,8 @@ export default function ManualComboBuilder() {
                 secondaryIsSameAsPrimary={secondaryIsSame}
                 selectedColor={activeColor}
                 previewAltOverride={previewAlt}
+                chosenPlantLabel={dict.comboBuilder.chosenPlantLabel}
+                primaryPlantNameOverride={locPlant.name}
               />
             </div>
 

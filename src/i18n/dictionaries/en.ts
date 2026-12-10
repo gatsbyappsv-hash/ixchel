@@ -292,6 +292,7 @@ const en: Dictionary = {
     previewAltColor: ", color",
     previewAltAnd: "and",
     previewAltMediumOnly: "(medium basket only)",
+    chosenPlantLabel: "Chosen plant:",
   },
   surprise: {
     regionAria: "The Ixchel Surprise Box",

@@ -290,6 +290,7 @@ const es = {
     previewAltColor: ", color",
     previewAltAnd: "y",
     previewAltMediumOnly: "(solo cesta mediana)",
+    chosenPlantLabel: "Planta elegida:",
   },
   surprise: {
     regionAria: "La Caja Sorpresa de Ixchel",
