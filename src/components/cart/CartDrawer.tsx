@@ -156,7 +156,7 @@ export default function CartDrawer() {
                         <p className="text-[11px] text-tierra-light">
                           {selectedColor ? (
                             <span className="font-semibold text-terracotta">
-                              Color: {selectedColor} •{" "}
+                              Color: {selectedColor}{product.sizeLabel ? " • " : ""}
                             </span>
                           ) : null}
                           {product.sizeLabel}

@@ -69,10 +69,17 @@ export default function WhatsAppCheckoutBridge({
   const buildWhatsAppMessage = () => {
     const productLines = items
       .map(
-        (item) =>
-          `• ${item.quantity}x *${item.product.name}* (${item.selectedColor ? `Color: ${item.selectedColor}, ` : ""}${item.product.sizeLabel}) — ${formatPrice(
+        (item) => {
+          const details = [
+            item.selectedColor ? `Color: ${item.selectedColor}` : null,
+            item.product.sizeLabel || null,
+          ]
+            .filter(Boolean)
+            .join(", ");
+          return `• ${item.quantity}x *${item.product.name}*${details ? ` (${details})` : ""} — ${formatPrice(
             item.product.price * item.quantity
-          )}`
+          )}`;
+        }
       )
       .join("\n");
 

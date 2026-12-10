@@ -80,8 +80,8 @@ export const products: Product[] = [
       weight: "220 g",
     },
     finish: "color",
-    finishLabel: "Edición de Color (Blanco, Café, Rojo, Azul)",
-    colors: ["Blanco Base", "Café", "Rojo", "Azul"],
+    finishLabel: "Edición de Color",
+    colors: ["Blanco Base", "Café", "Rojo"],
     sizeCategory: "pequena",
     sizeLabel: "Pequeña (10.5 x 4.9 cm)",
     drainage: "Orificio inferior calibrado para drenaje libre de agua.",
@@ -101,12 +101,12 @@ export const products: Product[] = [
     },
   },
 
-  // 2. Combo Cestas Trenzadas (Grande + Pequeña)
+  // 2. Combo Cestas Trenzadas (Mediana + Pequeña)
   // [NOTA: "canastas.png" muestra el set de 2 cestas juntas; mapeado al Combo. Marcar para revisión si requiere archivo individual]
   {
     id: "ixchel-cestas",
     slug: "combo-cestas-trenzadas",
-    name: "Combo Cestas Trenzadas (Grande + Pequeña)",
+    name: "Combo Cestas Trenzadas (Mediana + Pequeña)",
     subtitle: "Set de dos macetas nido con textura de cordón trenzado",
     shortDescription:
       "Dúo armónico de cuencos artesanales con acabado rústico trenzado, perfectos para lucir en pareja.",
@@ -115,14 +115,14 @@ export const products: Product[] = [
     price: 5.0,
     transparentImage: "/images/sin-fondo-macetas/trimmed/canastas.png",
     dimensions: {
-      height: "Grande: 5.6 cm / Pequeña: 3.7 cm",
-      diameter: "Grande: 8.8 cm / Pequeña: 6.3 cm",
-      width: "Grande: 8.8 cm / Pequeña: 6.3 cm",
-      formatted: "Grande: 8.8 x 5.6 cm (3.46 x 2.2 in) · Pequeña: 6.3 x 3.7 cm (2.48 x 1.46 in)",
+      height: "Mediana: 5.6 cm / Pequeña: 3.7 cm",
+      diameter: "Mediana: 8.8 cm / Pequeña: 6.3 cm",
+      width: "Mediana: 8.8 cm / Pequeña: 6.3 cm",
+      formatted: "Mediana: 8.8 x 5.6 cm (3.46 x 2.2 in) · Pequeña: 6.3 x 3.7 cm (2.48 x 1.46 in)",
       formattedSummary: "Set 2 piezas (~8.8 / 6.3 cm)",
       isApproximate: true,
       approximateNote: "Medidas aproximadas basadas en dimensiones de molde.",
-      capacity: "0.4L (Grande) / 0.15L (Pequeña)",
+      capacity: "0.4L (Mediana) / 0.15L (Pequeña)",
       weight: "480 g (set)",
     },
     finish: "natural",
@@ -139,7 +139,7 @@ export const products: Product[] = [
     craftProcess:
       "Moldeado en parejas, desmolde manual con cuidado de trama trenzada y curado al sol.",
     plantCare: {
-      recommendedSpecies: "Echeveria Serena en la pequeña, Callisia Pink en la grande",
+      recommendedSpecies: "Echeveria Serena en la pequeña, Callisia Pink en la mediana",
       light: "Luz brillante filtrada.",
       watering: "Riego profundo dejando escurrir el exceso cada 8 a 10 días.",
       substrate: "Mezcla porosa rica en nutrientes.",
@@ -147,11 +147,11 @@ export const products: Product[] = [
     },
   },
 
-  // 3. Maceta Vasija Curva (Redonda Lisa, Set 2 piezas L/S)
+  // 3. Maceta Vasija Curva (Redonda Lisa, Set 2 piezas)
   {
     id: "ixchel-vacija-curva",
     slug: "maceta-vasija-curva",
-    name: "Maceta Vasija Curva (Set L/S)",
+    name: "Maceta Vasija Curva",
     subtitle: "Vasijas lisas de cuello ondulado tipo cuenco tradicional",
     shortDescription:
       "Forma redondeada con suave reborde ondeado en la boca, pensada para lucir rosetas o plantas péndulas.",
@@ -164,7 +164,7 @@ export const products: Product[] = [
       diameter: "Mold L: 9.6 cm / Mold S: 8.4 cm",
       width: "Mold L: 9.6 cm / Mold S: 8.4 cm",
       formatted: "Mold L: 9.6 x 6.3 cm (3.78 x 2.48 in) · Mold S: 8.4 x 5.6 cm (3.31 x 2.2 in)",
-      formattedSummary: "Set L/S (~9.6 / 8.4 cm)",
+      formattedSummary: "~9.6 / 8.4 cm",
       isApproximate: true,
       approximateNote: "Medidas basadas en molde (L: 9.6x6.3 cm / S: 8.4x5.6 cm).",
       capacity: "0.5 Litros",
@@ -174,7 +174,7 @@ export const products: Product[] = [
     finishLabel: "Acabado Natural",
     colors: ["Blanco Base", "Café"],
     sizeCategory: "pequena",
-    sizeLabel: "Set L/S (~9.6 cm)",
+    sizeLabel: "",
     drainage: "Orificio central inferior anti-encharcamiento.",
     includesSaucer: false,
     images: ["/images/vacija.png"],
@@ -267,8 +267,8 @@ export const products: Product[] = [
       weight: "270 g",
     },
     finish: "color",
-    finishLabel: "Edición de Color (Blanco, Rojo, Azul, Café)",
-    colors: ["Blanco Base", "Rojo", "Azul", "Café"],
+    finishLabel: "Edición de Color",
+    colors: ["Blanco Base", "Rojo", "Café"],
     sizeCategory: "pequena",
     sizeLabel: "Pequeña (9.9 x 5.6 cm)",
     drainage: "Drenaje funcional en la base para cuidar raíces.",
@@ -295,16 +295,16 @@ export const products: Product[] = [
     },
   },
 
-  // 6. Florero Pata de Gato (Solo Molde)
+  // 6. Florero Pata de Gato
   {
     id: "ixchel-pata-de-gato",
     slug: "florero-pata-de-gato",
     name: "Florero Pata de Gato",
-    subtitle: "Silueta alargada con relieve de huellitas felinas (Solo Molde de Silicona)",
+    subtitle: "Silueta alargada con relieve de huellitas felinas",
     shortDescription:
-      "Molde de silicona flexible de alta precisión para fabricar floreros o lapiceros en forma de patita de gato.",
+      "Florero de cemento artesanal con relieve de huellitas felinas, perfecto para dar un toque natural y lúdico a tu espacio.",
     description:
-      "Molde de silicona para crear piezas decorativas con relieve felino. Permite vaciar resina, yeso o cemento blanco con facilidad gracias a su flexibilidad y desmolde suave.",
+      "Florero de cemento con acabado artesanal, ideal para dar un toque minimalista y natural a cualquier espacio. Su textura rústica y peso sólido lo hacen perfecto tanto para interiores como exteriores. Resistente y duradero, combina fácilmente con distintos estilos de decoración.",
     price: 1.99,
     transparentImage: "/images/sin-fondo-macetas/trimmed/florero-pata-de-gato.png",
     dimensions: {
@@ -313,31 +313,29 @@ export const products: Product[] = [
       width: "6.2 cm (2.44 in)",
       formatted: "6.2 x 8.9 cm (2.44 x 3.5 in)",
       formattedSummary: "~6.2 x 8.9 cm",
-      isApproximate: true,
-      approximateNote: "Medida aproximada del molde de silicona (6.2 x 8.9 cm).",
-      disclaimer: "Solo molde de silicona, no incluye producto terminado ni flores.",
-      capacity: "Molde estándar",
-      weight: "110 g",
+      isApproximate: false,
+      capacity: "0.15 Litros",
+      weight: "220 g",
     },
     finish: "natural",
-    finishLabel: "Molde de Silicona Flexible",
+    finishLabel: "Acabado Cemento Artesanal",
     colors: ["Blanco Base"],
     sizeCategory: "pequena",
-    sizeLabel: "Molde (~6.2 x 8.9 cm)",
-    drainage: "Molde para vaciado artesanal.",
+    sizeLabel: "Pieza (~6.2 x 8.9 cm)",
+    drainage: "Florero estanco para esquejes o flor seca (sin orificio).",
     includesSaucer: false,
     images: ["/images/pata-de-gato.png"],
-    badge: "Solo Molde",
+    badge: "Edición Felina",
     featured: false,
     inStock: true,
     craftProcess:
-      "Silicona duradera, resistente a vaciados repetidos de resina, cemento o cera.",
+      "Vaciado en cemento blanco de alta resistencia, pulido artesanal de relieves felinos y curado paciente al sol de La Libertad.",
     plantCare: {
-      recommendedSpecies: "Compatible con esquejes en agua o flor seca tras el vaciado",
-      light: "Conservar el molde en lugar fresco y seco.",
-      watering: "Lavar con agua tibia y jabón suave tras cada uso.",
-      substrate: "Apto para yeso cerámico, resina epóxica o cemento blanco.",
-      careTip: "Aplica desmoldante ligero para alargar la vida útil de los relieves.",
+      recommendedSpecies: "Compatible con esquejes en agua o flor seca",
+      light: "Luz natural difusa o directa.",
+      watering: "Si se usa como florero con agua, cambiarla periódicamente.",
+      substrate: "Apto para agua con esquejes, arena decorativa o ramas secas.",
+      careTip: "Lavar con agua y secar con paño suave para conservar el tono puro del cemento.",
     },
   },
 
@@ -386,12 +384,12 @@ export const products: Product[] = [
     },
   },
 
-  // 8. Cesta Grande Trenzada
+  // 8. Cesta Mediana Trenzada
   // [PENDIENTE: falta versión sin fondo] - Se mantiene foto de catálogo normal como respaldo
   {
     id: "ixchel-cesta-grande",
     slug: "cesta-grande-trenzada",
-    name: "Cesta Grande Trenzada",
+    name: "Cesta Mediana Trenzada",
     subtitle: "Tazón de boca ancha con relieve trenzado profundo",
     shortDescription:
       "Maceta tipo canasto de mayor capacidad, perfecta para crasas de porte medio o grupos de mini plantas.",
@@ -505,8 +503,8 @@ export const products: Product[] = [
       weight: "260 g",
     },
     finish: "color",
-    finishLabel: "Edición de Color (Blanco, Café, Rojo, Azul)",
-    colors: ["Blanco Base", "Café", "Rojo", "Azul"],
+    finishLabel: "Edición de Color",
+    colors: ["Blanco Base", "Café", "Rojo"],
     sizeCategory: "pequena",
     sizeLabel: "Orgánica (~12.5 x 3.5 cm)",
     drainage: "Orificio inferior para flujo adecuado de riego.",
@@ -549,8 +547,8 @@ export const products: Product[] = [
       weight: "210 g",
     },
     finish: "color",
-    finishLabel: "Edición de Color (Blanco, Café, Rojo, Azul)",
-    colors: ["Blanco Base", "Café", "Rojo", "Azul"],
+    finishLabel: "Edición de Color",
+    colors: ["Blanco Base", "Café", "Rojo"],
     sizeCategory: "pequena",
     sizeLabel: "Pequeña (6.5 x 3.0 cm)",
     drainage: "Orificio inferior para drenaje funcional.",
@@ -570,14 +568,14 @@ export const products: Product[] = [
     },
   },
 
-  // 12. Maceta Tetera (Nueva incorporación)
+  // 12. Maceta Regadera Mediana (Nueva incorporación)
   {
     id: "ixchel-tetera",
     slug: "maceta-tetera",
-    name: "Maceta Tetera",
-    subtitle: "Diseño temático de regadera tetera con corazón frontal en relieve",
+    name: "Maceta Regadera Mediana",
+    subtitle: "Diseño temático de regadera con corazón frontal en relieve",
     shortDescription:
-      "Encantadora maceta con asa, boquilla y corazón frontal, evocando la calidez del té y el cuidado de las plantas.",
+      "Encantadora maceta regadera con asa, boquilla y corazón frontal, evocando el cuidado botánico del hogar.",
     description:
       "Nuestra nueva pieza temática inspirada en el rincón botánico del hogar. Su silueta con asa curva, caño vertedor y corazón grabado en el cuerpo le da un aire campestre nostálgico que deleita en cualquier ventana o terraza.",
     price: 4.5,
@@ -593,20 +591,20 @@ export const products: Product[] = [
       weight: "280 g",
     },
     finish: "color",
-    finishLabel: "Edición de Color (Blanco, Café, Rojo, Azul)",
-    colors: ["Blanco Base", "Café", "Rojo", "Azul"],
+    finishLabel: "Edición de Color",
+    colors: ["Blanco Base", "Café", "Rojo"],
     sizeCategory: "pequena",
     sizeLabel: "Pequeña (11.3 x 8.5 cm)",
     drainage: "Orificio de drenaje en la base.",
     includesSaucer: false,
-    images: ["/images/tetera.png"],
+    images: ["/images/tetera-con-fondo.jpg"],
     badge: "Novedad del Taller",
     featured: true,
     inStock: true,
     craftProcess:
       "Moldeado con detalle de asa y boquilla, grabado de corazón frontal y curado al sol de La Libertad.",
     plantCare: {
-      recommendedSpecies: "Callisia Pink, Echeveria Serena o Flor de las 11",
+      recommendedSpecies: "Echeveria Serena o Flor de las 11",
       light: "Luz natural difusa.",
       watering: "Regar directo a la tierra evitando encharcar.",
       substrate: "Mezcla aireada con perlita.",
@@ -627,7 +625,9 @@ export function getProductBySlug(slug: string): Product | undefined {
       (slug === "maceta-bus" && p.slug === "maceta-carrito-van-retro") ||
       (slug === "maceta-bus-retro" && p.slug === "maceta-carrito-van-retro") ||
       (slug === "maceta-vasija" && p.slug === "maceta-vasija-estilo-barro") ||
-      (slug === "maceta-pata-de-gato" && p.slug === "florero-pata-de-gato")
+      (slug === "maceta-pata-de-gato" && p.slug === "florero-pata-de-gato") ||
+      (slug === "maceta-regadera-mediana" && p.slug === "maceta-tetera") ||
+      (slug === "cesta-mediana-trenzada" && p.slug === "cesta-grande-trenzada")
   );
 }
 

@@ -90,26 +90,30 @@ export default function HomePage() {
                 <div className="relative aspect-4/3 sm:aspect-square rounded-3xl overflow-hidden shadow-2xl border-4 border-blanco-artesanal bg-crema-tint">
                   <Image
                     src="/images/hero-planter.jpg"
-                    alt="Maceta artesanal Ixchel Luna Creciente con planta Callisia Pink"
+                    alt="Maceta artesanal Ixchel Casa Hongo Encantada"
                     fill
                     priority
                     sizes="(max-width: 1024px) 100vw, 45vw"
                     className="object-cover hover:scale-103 transition-transform duration-700 ease-out"
                   />
                   {/* Tarjeta flotante con detalles de la pieza */}
-                  <div className="absolute bottom-4 left-4 right-4 p-3.5 rounded-2xl bg-blanco-artesanal/95 backdrop-blur-md border border-crema-dark/60 shadow-lg flex items-center justify-between">
+                  <Link
+                    href="/producto/maceta-casa-hongo"
+                    className="absolute bottom-4 left-4 right-4 p-3.5 rounded-2xl bg-blanco-artesanal/95 backdrop-blur-md border border-crema-dark/60 shadow-lg flex items-center justify-between transition-all duration-300 hover:bg-white hover:scale-[1.02] hover:shadow-xl cursor-pointer group/hero-card"
+                    aria-label="Ver detalle de Maceta Casa Hongo Encantada"
+                  >
                     <div>
-                      <p className="text-xs font-bold text-tierra font-sans">
-                        Maceta Luna Creciente
+                      <p className="text-xs font-bold text-tierra font-sans group-hover/hero-card:text-terracotta transition-colors">
+                        Maceta Casa Hongo Encantada
                       </p>
                       <p className="text-[11px] text-salvia-dark">
-                        Acabado natural + Callisia Pink
+                        Acabado Natural / Color
                       </p>
                     </div>
                     <span className="text-sm font-bold text-terracotta font-sans">
-                      $3.00
+                      $2.99
                     </span>
-                  </div>
+                  </Link>
                 </div>
 
                 {/* Sello decorativo del estudio en la esquina */}

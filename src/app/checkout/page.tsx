@@ -141,7 +141,7 @@ export default function CheckoutPage() {
                         {quantity}x •{" "}
                         {selectedColor ? (
                           <span className="font-semibold text-terracotta">
-                            Color: {selectedColor} •{" "}
+                            Color: {selectedColor}{product.sizeLabel ? " • " : ""}
                           </span>
                         ) : null}
                         {product.sizeLabel}

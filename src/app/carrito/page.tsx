@@ -104,7 +104,7 @@ export default function CartPage() {
                     <p className="text-xs text-tierra-muted">
                       {selectedColor ? (
                         <span className="font-semibold text-terracotta">
-                          Color: {selectedColor} •{" "}
+                          Color: {selectedColor}{product.sizeLabel ? " • " : ""}
                         </span>
                       ) : null}
                       {product.sizeLabel}

@@ -34,7 +34,7 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
   const [quantity, setQuantity] = useState(1);
   const availableColorList = product.colors && product.colors.length > 0
     ? product.colors
-    : ["Blanco Base", "Café", "Rojo", "Azul"];
+    : ["Blanco Base", "Café", "Rojo"];
   const [selectedColor, setSelectedColor] = useState<string>(availableColorList[0] || "Blanco Base");
   const [justAdded, setJustAdded] = useState(false);
   const addItem = useCartStore((state) => state.addItem);
@@ -155,7 +155,7 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
             <div>
               <div className="flex items-center gap-2 mb-2">
                 <Badge variant="salvia">{product.finishLabel}</Badge>
-                <Badge variant="outline">{product.sizeLabel}</Badge>
+                {product.sizeLabel ? <Badge variant="outline">{product.sizeLabel}</Badge> : null}
                 {product.isPromotion && (
                   <Badge variant="salvia" className="bg-salvia/20 text-salvia-dark border-salvia/40 font-bold">
                     {product.promotionBadge || "Incluye Suculenta Gratis"}
@@ -307,7 +307,6 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
                     { name: "Blanco Base", bg: "bg-[#ede4d3] border border-[#cbbda8]" },
                     { name: "Café", bg: "bg-[#784421]" },
                     { name: "Rojo", bg: "bg-[#a63d2f]" },
-                    { name: "Azul", bg: "bg-[#2b547e]" },
                   ]
                     .filter((c) => availableColorList.includes(c.name))
                     .map((c) => (

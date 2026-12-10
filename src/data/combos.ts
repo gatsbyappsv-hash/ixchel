@@ -148,7 +148,7 @@ export function evaluateCombo(plant: Plant, planter: Product): ComboEvaluation {
       message:
         "Esta planta tiende a crecer más de lo que esta maceta permite cómodamente — sus raíces podrían quedar apretadas con el tiempo.",
       suggestedPlant: "Echeveria Serena, Echeveria Lilac Mist o Flor de las 11",
-      suggestedPlanter: "Combo Cestas Trenzadas, Vasija Curva Set o Maceta Carrito Van Retro",
+      suggestedPlanter: "Combo Cestas Trenzadas, Maceta Vasija Curva o Maceta Carrito Van Retro",
     };
   }
 
@@ -163,7 +163,7 @@ export function evaluateCombo(plant: Plant, planter: Product): ComboEvaluation {
         message:
           "Esta especie desarrolla tallos pesados y raíces profundas. En esta maceta pequeña podría desestabilizarse o requerir trasplante a corto plazo.",
         suggestedPlant: "Echeveria Serena, Callisia Pink o Flor de las 11",
-        suggestedPlanter: "Maceta Vasija Estilo Barro o Cesta Grande Trenzada",
+        suggestedPlanter: "Maceta Vasija Estilo Barro o Cesta Mediana Trenzada",
       };
     }
     return {
@@ -234,7 +234,7 @@ export const surpriseCombos: SurpriseCombo[] = [
   {
     id: "sorpresa-canasto-natural",
     name: "Canasto Botánico Rústico",
-    tagline: "Callisia Pink en Cesta Grande Trenzada",
+    tagline: "Callisia Pink en Cesta Mediana Trenzada",
     plantId: "planta-callisia",
     planterSlug: "cesta-grande-trenzada",
     comboPrice: 5.99,
@@ -344,13 +344,13 @@ export const surpriseCombos: SurpriseCombo[] = [
   {
     id: "sorpresa-tarde-de-te",
     name: "Tarde Botánica de Té",
-    tagline: "Flor de las 11 en Maceta Tetera",
+    tagline: "Flor de las 11 en Maceta Regadera Mediana",
     plantId: "planta-flor-11",
     planterSlug: "maceta-tetera",
     comboPrice: 6.0,
     badge: "Edición Especial",
     description:
-      "Flores alegres que brotan del interior de la tetera artesanal, evocando sobremesas acogedoras y cálidas.",
+      "Flores alegres que brotan del interior de la regadera artesanal, evocando sobremesas acogedoras y cálidas.",
   },
 ];
 
@@ -453,7 +453,11 @@ export function createComboCartProduct(
   return {
     id: `combo-${plant.id}-${planter.id}`,
     slug: `combo-${plant.id}-${planter.id}`,
-    name: customName || `Combo: ${plant.name} + ${planter.name}`,
+    name:
+      customName ||
+      (planter.name === "Maceta Regadera Mediana" || planter.slug === "maceta-tetera"
+        ? planter.name
+        : `Combo: ${plant.name} + ${planter.name}`),
     subtitle: `Planta viva aclimatada en maceta artesanal Ixchel`,
     shortDescription: `Pareja botánica lista para decorar: ${plant.name} cultivada especialmente para la silueta de ${planter.name}.`,
     description: `Combo especial preparado a mano por la familia Ixchel. Incluye la planta viva ${plant.name} y la maceta artesanal ${planter.name} con orificio de drenaje funcional calibrado.`,

@@ -48,10 +48,17 @@ export default function ManualComboBuilder() {
   } = calculateComboComposition(selectedPlant, selectedPlanter, 1.0);
 
   const handleAddToCart = () => {
+    const isRegaderaMediana =
+      selectedPlanter.name === "Maceta Regadera Mediana" ||
+      selectedPlanter.slug === "maceta-tetera";
+    const comboTitle = isRegaderaMediana
+      ? selectedPlanter.name
+      : `Combo: ${selectedPlant.name} + ${selectedPlanter.name}`;
+
     const comboProduct = createComboCartProduct(
       selectedPlant,
       selectedPlanter,
-      `Combo: ${selectedPlant.name} + ${selectedPlanter.name}`
+      comboTitle
     );
     addItem(comboProduct, 1, selectedColor);
 
@@ -260,7 +267,9 @@ export default function ManualComboBuilder() {
                   Combo Seleccionado
                 </span>
                 <h4 className="font-sans font-bold text-base text-tierra">
-                  {selectedPlant.name} + {selectedPlanter.name}
+                  {selectedPlanter.name === "Maceta Regadera Mediana" || selectedPlanter.slug === "maceta-tetera"
+                    ? selectedPlanter.name
+                    : `${selectedPlant.name} + ${selectedPlanter.name}`}
                 </h4>
                 <p className="text-xs text-tierra-muted">
                   Color maceta: <span className="font-semibold text-tierra">{selectedColor}</span>
@@ -390,7 +399,7 @@ export default function ManualComboBuilder() {
           </button>
         </div>
 
-        {/* COLUMNA DERECHA: Catálogo de Macetas (12 piezas incluyendo Corazón y Tetera) */}
+        {/* COLUMNA DERECHA: Catálogo de Macetas (12 piezas incluyendo Corazón y Regadera Mediana) */}
         <div className="lg:col-span-3 space-y-3">
           <div className="flex items-center justify-between pb-2 border-b border-crema-dark/60">
             <h3 className="font-sans font-bold text-sm text-tierra flex items-center gap-1.5">

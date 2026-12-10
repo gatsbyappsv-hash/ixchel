@@ -326,31 +326,6 @@ function CatalogContent() {
                         title="Rojo"
                       />
                     </label>
-
-                    {/* 5. Azul */}
-                    <label
-                      className={`flex items-center justify-between px-2.5 py-1.5 rounded-xl cursor-pointer select-none transition-colors ${
-                        selectedColors.includes("Azul")
-                          ? "bg-crema-tint/70 text-tierra font-bold"
-                          : "hover:bg-crema-tint/40 text-tierra-muted"
-                      }`}
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <input
-                          type="checkbox"
-                          checked={selectedColors.includes("Azul")}
-                          onChange={() => handleToggleColor("Azul")}
-                          className="w-4 h-4 rounded border-crema-dark text-salvia focus:ring-salvia accent-salvia cursor-pointer"
-                        />
-                        <span className="text-xs font-semibold text-tierra">
-                          Azul
-                        </span>
-                      </div>
-                      <span
-                        className="w-3.5 h-3.5 rounded-full bg-[#2b547e] shadow-2xs inline-block shrink-0"
-                        title="Azul"
-                      />
-                    </label>
                   </div>
 
                   {/* Pie del Desplegable: Botón Limpiar */}
